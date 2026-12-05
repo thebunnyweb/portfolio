@@ -1674,7 +1674,8 @@
                                 <path d="M4 12 C 60 4, 120 16, 180 8 S 270 6, 296 11"></path>
                             </svg></em></h1>
                     <p class="lede">Eleven years of shipping software across five cities. Today I'm a senior engineer at
-                        Bank of America in New York, building things people actually use.</p>
+                        Bank of America in New York, building things people actually use — lately, a lot of them are AI
+                        agents.</p>
                     <div class="ctas">
                         <a class="btn btn--solid" href="https://www.linkedin.com/in/reachharsh" target="_blank"
                             rel="noopener">
@@ -1833,28 +1834,107 @@
 
 
     <script>
-        const lines = ["hey there.", "ask me about karate.", "11 years of shipping.", "Mumbai → Dublin → NYC.", "coffee? always.", "poke me."];
+        const lines = ["hey there.", "ask me about karate.", "11 years of shipping.", "Mumbai → Dublin → NYC.", "coffee? always.", "local LLMs, no API keys.", "npx ghostsay \"hi\"", "poke me."];
         let i = 0; const b = document.getElementById('bubble');
         setInterval(() => { b.classList.add('out'); setTimeout(() => { i = (i + 1) % lines.length; b.textContent = lines[i]; b.classList.remove('out') }, 250) }, 2800);
 
         /* ===== Shelf — tag: "Note" (opens popup, needs body) | "Video" | "Code" | "Article" (need url) ===== */
         const READS = [
             {
-                id: "moka",
+                id: "ghostsay",
                 tag: "Code",
-                title: "Moka — Any LLM, any agent, any model",
-                src: "npm · mokahq.github.io",
-                url: "https://mokahq.github.io/mokalabs/tutorial/",
+                title: "ghostsay — cowsay, but with a very serious animated performance",
+                src: "npm · terminal",
+                url: "https://github.com/thebunnyweb/ghostsay",
                 body: [
-                    "Getting an LLM talking to MCP tools and autonomous agents usually means wiring up bespoke clients, provider SDKs, tool loops, and ad-hoc logging before you can test a single prompt. I built Moka to solve all of that in one command.",
-                    "Zero-configuration provider discovery (OpenAI, Anthropic, Gemini, Groq, OpenRouter, Ollama, LM Studio), full Model Context Protocol (MCP) client support (stdio, Streamable HTTP, SSE), an Agent Skills loader, live inspector waterfalls for tool execution, and Generative UI (MCP Apps & A2UI) in an isolated sandbox.",
-                    "Published to npm as @mokalabs/sandbox for the instant local sandbox chat experience, and @mokalabs/core for building custom agent runtimes."
+                    "cowsay has been the same ASCII ghost for decades. ghostsay gives your terminal message a full animated performance: a 3D ghost floats up and says it in a speech bubble, a Matrix key decrypts it, a campfire burns it in, a mirror ball parties it, or a UFO beams it down.",
+                    "There are also painted scenes that keep living while your message is on screen — a New York skyline with a lit crown, Marine Drive in monsoon drizzle, the Burj Khalifa at golden hour, the Golden Gate with fog rolling in. Every city I've ever lived in is in there.",
+                    "One command, zero config: npx ghostsay \"ship it on friday\" --party. It loops until you ctrl+c, or --once leaves the result in your scrollback."
                 ],
                 links: [
-                    { text: "Tutorial & Docs ↗", url: "https://mokahq.github.io/mokalabs/tutorial/", primary: true },
+                    { text: "GitHub ↗", url: "https://github.com/thebunnyweb/ghostsay", primary: true },
+                    { text: "npm: ghostsay ↗", url: "https://www.npmjs.com/package/ghostsay" }
+                ]
+            },
+            {
+                id: "boop",
+                tag: "Code",
+                title: "boop — say it in English, get the command",
+                src: "Python · llama.cpp",
+                url: "https://github.com/thebunnyweb/boop",
+                body: [
+                    "boop is a tiny LLM that lives in your shell. Type \"find pdfs over 10mb in downloads\" and it shows you the find command — Enter runs it, Tab edits it first, Esc goes back to your prompt.",
+                    "It runs a small open model (Qwen2.5-Coder 1.5B) via llama.cpp on your machine: no account, no API key, nothing leaves your computer. It keeps a small index of your folder names, so \"my anime folder\" resolves to ~/Media/Anime.",
+                    "Risky commands — deletes, overwrites, force-push, sudo — show a red warning and need you to type yes. Those checks are plain rules, not the model, so they don't get creative."
+                ],
+                links: [
+                    { text: "GitHub ↗", url: "https://github.com/thebunnyweb/boop", primary: true }
+                ]
+            },
+            {
+                id: "tidypr",
+                tag: "Code",
+                title: "tidypr — a fine-tuned model that flags AI slop in PRs",
+                src: "Python · GitHub Action",
+                url: "https://github.com/thebunnyweb/tidypr",
+                body: [
+                    "AI slop in pull requests: catch-all excepts that swallow errors, comments that restate the code, filler docstrings, emoji logs, placeholder TODOs. tidypr is a small fine-tuned model that flags exactly that and posts focused comments on the PR.",
+                    "It runs inside CI on CPU via llama.cpp, so it costs nothing per PR and code never leaves the runner. The training pipeline builds a dataset of clean, decoy and slop examples from your own repos plus the stdlib, and trains on Kaggle or your Mac via MLX.",
+                    "The rule pass works today with no model at all; the model adds the parts rules can't catch. v0.1 — rough start, on purpose."
+                ],
+                links: [
+                    { text: "GitHub ↗", url: "https://github.com/thebunnyweb/tidypr", primary: true }
+                ]
+            },
+            {
+                id: "scrubr",
+                tag: "Code",
+                title: "scrubr — zero-dep PII redaction for LLM prompts",
+                src: "PyPI · zero-dep",
+                url: "https://pypi.org/project/scrubr/",
+                body: [
+                    "Before text reaches your LLM, scrubr scrubs PII, credentials and financial data out of it. One import, zero required dependencies: scrubr(\"My card is 4111…\") comes back as [CREDIT-CARD].",
+                    "Three detection engines behind one interface: regex (stdlib, air-gapped, fast), local sentence embeddings that catch spelled-out numbers and natural-language PII no regex can see, and an LLM mode for fuzzy, context-aware redaction.",
+                    "Built for the bank: financial-grade presets, a local playground server, and integrations for LiteLLM and Rasa so scrubbing happens where the prompt is built."
+                ],
+                links: [
+                    { text: "Docs ↗", url: "https://thebunnyweb.github.io/scrubr/", primary: true },
+                    { text: "PyPI: scrubr ↗", url: "https://pypi.org/project/scrubr/" },
+                    { text: "GitHub ↗", url: "https://github.com/thebunnyweb/scrubr" }
+                ]
+            },
+            {
+                id: "cortex-memory",
+                tag: "Code",
+                title: "Cortex Memory — long-term memory for any AI app",
+                src: "PyPI · MCP",
+                url: "https://github.com/thebunnyweb/cortex-memory",
+                body: [
+                    "Every AI framework reinvents memory badly — or not at all. Cortex is a single decorator that gives chatbots, agents and assistants genuine long-term memory across sessions, with no framework lock-in.",
+                    "Before each call it retrieves relevant memories and injects them as context; after, it extracts the facts worth keeping and stores them. The raw conversation is never stored — only typed records like \"Alice is a Python engineer\".",
+                    "Storage tiers from zero-setup local to self-hosted Postgres + pgvector, plus a REST API server and an MCP server for Claude Code, Cursor and any MCP client."
+                ],
+                links: [
+                    { text: "GitHub ↗", url: "https://github.com/thebunnyweb/cortex-memory", primary: true },
+                    { text: "PyPI: cortex-memory ↗", url: "https://pypi.org/project/cortex-memory/" }
+                ]
+            },
+            {
+                id: "moka",
+                tag: "Code",
+                title: "Moka — see every MCP message",
+                src: "npm · mokalabs.dev",
+                url: "https://mokalabs.dev",
+                body: [
+                    "Chat with any LLM, plug in any MCP server, agent or skill, and inspect every call. Or put Moka in front of your AI editor — Copilot, Cursor, Claude, Gemini — and watch live what it sends to your MCP servers. One command, zero config, 100% local.",
+                    "Write tool tests and run them across several models at once; when they fail, Improve diagnoses why, proposes better tool descriptions, and verifies them on prompts the proposer never saw. Time-travel forks any reply from any step, and breakpoints pause a chat before or after a tool.",
+                    "Studio writes an MCP server in the browser and restarts it on save. Published to npm as @mokalabs/sandbox for the instant local sandbox, and @mokalabs/core for building custom agent runtimes."
+                ],
+                links: [
+                    { text: "Site & Docs ↗", url: "https://mokalabs.dev", primary: true },
                     { text: "npm: @mokalabs/sandbox ↗", url: "https://www.npmjs.com/package/@mokalabs/sandbox" },
                     { text: "npm: @mokalabs/core ↗", url: "https://www.npmjs.com/package/@mokalabs/core" },
-                    { text: "GitHub: mokahq/mokalabs ↗", url: "https://github.com/mokahq/mokalabs" }
+                    { text: "GitHub: mokahq/moka ↗", url: "https://github.com/mokahq/moka" }
                 ]
             },
             {
@@ -1888,6 +1968,22 @@
                     { text: "Download OpenMug APK ↓", url: "assets/openmug.apk", download: "openmug.apk", primary: true }
                 ]
             },
+            {
+                id: "rasalens",
+                tag: "Code",
+                title: "RasaLens — analytics for your Rasa tracker store",
+                src: "rasalens.vercel.app · React",
+                url: "https://rasalens.vercel.app",
+                body: [
+                    "Rasa's tracker store is where every conversation your bot has ever had quietly piles up — and nobody looks at it. RasaLens is a quick analytics visualizer that reads the store and shows you what users actually do with your bot.",
+                    "Built with React + Vite, pointed at your tracker store, and deployed to Vercel. The kind of internal tool that saves a team hours of guessing every sprint."
+                ],
+                links: [
+                    { text: "Launch App ↗", url: "https://rasalens.vercel.app", primary: true },
+                    { text: "GitHub ↗", url: "https://github.com/thebunnyweb/rasalens" }
+                ]
+            },
+            { id: "mcp-clients", tag: "Article", title: "Awesome MCP Clients — the map of the MCP ecosystem", src: "curated list", url: "https://github.com/thebunnyweb/awesome-mcp-clients" },
             { id: "last-ten-percent", tag: "Note", title: "The last ten percent", src: "4 min", body: ["Most software is mediocre because nobody finishes it. The website loads, the button clicks, the data shows up — that's the first ninety percent, and most people stop there.", "The last ten percent is the empty state, the tooltip that explains why a button is disabled, the shortcut you discover by accident. It's never in the ticket and never rewarded in standup.", "So I block half a day for polish and defend it like a release blocker. A thousand tiny corrections is the whole difference between software that feels fine and software that feels inevitable."] },
             { id: "worst-minute", tag: "Note", title: "Design for the worst minute", src: "3 min", body: ["Working on trader risk screens taught me the average user experience is a lie.", "Software lives or dies on its worst minute — the spike, the slow API, the bad-internet day. Build the loading, partial-data and 'something's wrong' states first.", "Once those are right, the calm Tuesday afternoon takes care of itself. The reverse is never true."] },
             { id: "design-system", tag: "Note", title: "A design system is not a design", src: "5 min", body: ["A design system is a set of correct atoms. A great product is a series of correct decisions about which atoms, in what order, with how much air between them.", "Handing engineers a component library and calling it done is the most common failure I've seen in big-company UI work. The pieces look great alone and fight on the page.", "What makes a product feel coherent is hierarchy, rhythm and restraint. The system is the kit; the product is the song."] },

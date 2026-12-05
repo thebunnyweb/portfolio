@@ -27,10 +27,12 @@ python3 -m http.server
 
 Everything lives in `index.html`:
 
-- **Shelf ("Things I've made & shared")** — edit the `READS` array near the bottom of the file.
-  - `tag: "Note"` + `body: [...]` → opens in a popup reader
-  - `tag: "Video" | "Code" | "Article"` + `url` → opens the link in a new tab
+- **Work (project cards)** — edit the `READS` array near the bottom of the file.
+  - Entries with `links` (or `tag: "Article"`) become project cards; the first `body` paragraph is the card description.
+  - The `EMOJI` map sets each card's icon; the `FEATURED` set marks the big cards.
+- **Writing (notes)** — entries with `tag: "Note"` + `body: [...]` render as the notes list and open in a popup reader.
   - Each item gets a shareable link: `yoursite.com/#read-<id>`
+- **Ticker** — the scrolling strip under the hero is static HTML (`.ticker__group`, duplicated for the seamless loop).
 - **Rexy the dino** — hobby animations are in the `P` object (`guitar`, `karate`, `car`, …). Titles and one-liners are the `t` and `l` fields.
 - **Speech bubble lines** — the `lines` array.
 - **Colors** — CSS variables at the top (`--paper`, `--ink`, `--accent`).

@@ -1207,6 +1207,166 @@
             animation: sway 1s ease-in-out infinite
         }
 
+        /* ticker */
+        .ticker {
+            overflow: hidden;
+            border-top: 2.5px solid var(--ink);
+            border-bottom: 2.5px solid var(--ink);
+            background: var(--soft);
+            padding: 12px 0;
+            position: relative;
+            z-index: 1
+        }
+
+        .ticker__track {
+            display: flex;
+            width: max-content;
+            animation: ticker 38s linear infinite
+        }
+
+        .ticker__group {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            padding-right: 28px
+        }
+
+        .ticker__group span {
+            font-weight: 500;
+            font-size: 15px;
+            white-space: nowrap
+        }
+
+        .ticker__sep {
+            color: var(--accent) !important;
+            font-size: 13px !important
+        }
+
+        @keyframes ticker {
+            to {
+                transform: translateX(-50%)
+            }
+        }
+
+        /* work cards */
+        .work-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px
+        }
+
+        .card {
+            border: 2.5px solid var(--ink);
+            border-radius: var(--r);
+            background: var(--paper);
+            box-shadow: 5px 5px 0 var(--ink);
+            padding: 26px 24px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: transform .18s, box-shadow .18s;position: relative
+        }
+
+        .card:hover {
+            transform: translate(-3px, -3px) rotate(-.4deg);
+            box-shadow: 8px 8px 0 var(--ink)
+        }
+
+        .card--featured {
+            background: var(--soft)
+        }
+
+        .card__top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px
+        }
+
+        .card__emoji {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: var(--paper);
+            border: 2px solid var(--ink);
+            display: grid;
+            place-items: center;
+            font-size: 27px;
+            flex-shrink: 0
+        }
+
+        .card__tag {
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--ink-2);
+            text-align: right
+        }
+
+        .card__title {
+            font-weight: 600;
+            font-size: 24px;
+            letter-spacing: -.02em;
+            margin: 0;
+            line-height: 1.1
+        }
+
+        .card--featured .card__title {
+            font-size: 28px
+        }
+
+        .card__desc {
+            margin: 0;
+            font-size: 15.5px;
+            color: var(--ink-2);
+            line-height: 1.5;
+            flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden
+        }
+
+        .card--featured .card__desc {
+            -webkit-line-clamp: unset;
+            display: block
+        }
+
+        .card__links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 4px
+        }
+
+        .card__link {
+            font-size: 13.5px;
+            font-weight: 500;
+            padding: 6px 13px;
+            border: 2px solid var(--ink);
+            border-radius: 999px;
+            background: var(--paper);
+            color: var(--ink);
+            transition: background .15s, transform .15s
+        }
+
+        .card__link:hover {
+            background: var(--accent);
+            color: var(--ink);
+            transform: translateY(-2px)
+        }
+
+        .card__link--primary {
+            background: var(--ink);
+            color: var(--paper)
+        }
+
+        .card__link--primary:hover {
+            background: var(--accent);
+            color: var(--ink)
+        }
+
         /* sections */
         section {
             padding: 88px 0;
@@ -1332,11 +1492,28 @@
             font-size: clamp(26px, 3vw, 34px)
         }
 
-        #reading {
+        main {
+            display: flex;
+            flex-direction: column
+        }
+
+        #work {
+            order: 1
+        }
+
+        #writing {
+            order: 2
+        }
+
+        #about {
+            order: 3
+        }
+
+        #writing {
             padding: 64px 0
         }
 
-        #reading .sec-head {
+        #writing .sec-head {
             margin-bottom: 20px;
             align-items: flex-end
         }
@@ -1564,7 +1741,17 @@
             transform: translate(-50%, 0)
         }
 
+        @media (max-width:980px) {
+            .work-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr))
+            }
+        }
+
         @media (max-width:640px) {
+            .work-grid {
+                grid-template-columns: 1fr
+            }
+
             .read .t {
                 white-space: normal
             }
@@ -1633,8 +1820,9 @@
         <header class="nav">
             <a class="logo" href="#top">harsh<span>.</span></a>
             <nav class="nav-links">
+                <a class="btn btn--sm" href="#work">Work</a>
+                <a class="btn btn--sm" href="#writing">Writing</a>
                 <a class="btn btn--sm" href="#about">About</a>
-                <a class="btn btn--sm" href="#reading">Shelf</a>
                 <a class="btn btn--sm btn--solid" href="https://www.linkedin.com/in/reachharsh" target="_blank"
                     rel="noopener">LinkedIn ↗</a>
             </nav>
@@ -1700,6 +1888,25 @@
                             viewBox="0 0 24 24">
                             <path d="M12 0 L14 10 L24 12 L14 14 L12 24 L10 14 L0 12 L10 10Z" fill="currentColor"></path>
                         </svg></i>
+                </div>
+            </div>
+
+            <div class="ticker" aria-hidden="true">
+                <div class="ticker__track">
+                    <div class="ticker__group">
+                        <span>🐶 Moka — see every MCP message</span><span class="ticker__sep">✦</span>
+                        <span>👻 ghostsay — npx ghostsay "hi"</span><span class="ticker__sep">✦</span>
+                        <span>🐾 boop — English in, commands out</span><span class="ticker__sep">✦</span>
+                        <span>🎢 Park Pilot — live wait times</span><span class="ticker__sep">✦</span>
+                        <span>☕ OpenMug — no more spinner</span><span class="ticker__sep">✦</span>
+                    </div>
+                    <div class="ticker__group">
+                        <span>🐶 Moka — see every MCP message</span><span class="ticker__sep">✦</span>
+                        <span>👻 ghostsay — npx ghostsay "hi"</span><span class="ticker__sep">✦</span>
+                        <span>🐾 boop — English in, commands out</span><span class="ticker__sep">✦</span>
+                        <span>🎢 Park Pilot — live wait times</span><span class="ticker__sep">✦</span>
+                        <span>☕ OpenMug — no more spinner</span><span class="ticker__sep">✦</span>
+                    </div>
                 </div>
             </div>
 
@@ -1803,15 +2010,24 @@
                 </div>
             </section>
 
-            <section id="reading">
+            <section id="work">
                 <div class="sec-head">
                     <div>
-                        <div class="mono"><span class="dot"></span>Shelf</div>
-                        <h2 class="h2-sm">Things I've made &amp; shared.</h2>
+                        <div class="mono"><span class="dot"></span>Work</div>
+                        <h2>Things I've made &amp; shipped.</h2>
                     </div>
-                    <div class="filters" id="filters"></div>
                 </div>
-                <ul class="reads" id="reads"></ul>
+                <div class="work-grid" id="workGrid"></div>
+            </section>
+
+            <section id="writing">
+                <div class="sec-head">
+                    <div>
+                        <div class="mono"><span class="dot"></span>Writing</div>
+                        <h2>Field notes from the job.</h2>
+                    </div>
+                </div>
+                <ul class="reads" id="notes"></ul>
             </section>
         </main>
 
@@ -1827,6 +2043,8 @@
             <div class="ctas">
                 <a class="btn btn--solid" data-act="linkedin" href="https://www.linkedin.com/in/reachharsh"
                     target="_blank" rel="noopener">LinkedIn ↗</a>
+                <a class="btn" data-act="linkedin" href="https://github.com/thebunnyweb" target="_blank"
+                    rel="noopener">GitHub ↗</a>
             </div>
             <small>© 2026 Harsh · New York</small>
         </footer>
@@ -1869,54 +2087,6 @@
                 ],
                 links: [
                     { text: "GitHub ↗", url: "https://github.com/thebunnyweb/boop", primary: true }
-                ]
-            },
-            {
-                id: "tidypr",
-                tag: "Code",
-                title: "tidypr — a fine-tuned model that flags AI slop in PRs",
-                src: "Python · GitHub Action",
-                url: "https://github.com/thebunnyweb/tidypr",
-                body: [
-                    "AI slop in pull requests: catch-all excepts that swallow errors, comments that restate the code, filler docstrings, emoji logs, placeholder TODOs. tidypr is a small fine-tuned model that flags exactly that and posts focused comments on the PR.",
-                    "It runs inside CI on CPU via llama.cpp, so it costs nothing per PR and code never leaves the runner. The training pipeline builds a dataset of clean, decoy and slop examples from your own repos plus the stdlib, and trains on Kaggle or your Mac via MLX.",
-                    "The rule pass works today with no model at all; the model adds the parts rules can't catch. v0.1 — rough start, on purpose."
-                ],
-                links: [
-                    { text: "GitHub ↗", url: "https://github.com/thebunnyweb/tidypr", primary: true }
-                ]
-            },
-            {
-                id: "scrubr",
-                tag: "Code",
-                title: "scrubr — zero-dep PII redaction for LLM prompts",
-                src: "PyPI · zero-dep",
-                url: "https://pypi.org/project/scrubr/",
-                body: [
-                    "Before text reaches your LLM, scrubr scrubs PII, credentials and financial data out of it. One import, zero required dependencies: scrubr(\"My card is 4111…\") comes back as [CREDIT-CARD].",
-                    "Three detection engines behind one interface: regex (stdlib, air-gapped, fast), local sentence embeddings that catch spelled-out numbers and natural-language PII no regex can see, and an LLM mode for fuzzy, context-aware redaction.",
-                    "Built for the bank: financial-grade presets, a local playground server, and integrations for LiteLLM and Rasa so scrubbing happens where the prompt is built."
-                ],
-                links: [
-                    { text: "Docs ↗", url: "https://thebunnyweb.github.io/scrubr/", primary: true },
-                    { text: "PyPI: scrubr ↗", url: "https://pypi.org/project/scrubr/" },
-                    { text: "GitHub ↗", url: "https://github.com/thebunnyweb/scrubr" }
-                ]
-            },
-            {
-                id: "cortex-memory",
-                tag: "Code",
-                title: "Cortex Memory — long-term memory for any AI app",
-                src: "PyPI · MCP",
-                url: "https://github.com/thebunnyweb/cortex-memory",
-                body: [
-                    "Every AI framework reinvents memory badly — or not at all. Cortex is a single decorator that gives chatbots, agents and assistants genuine long-term memory across sessions, with no framework lock-in.",
-                    "Before each call it retrieves relevant memories and injects them as context; after, it extracts the facts worth keeping and stores them. The raw conversation is never stored — only typed records like \"Alice is a Python engineer\".",
-                    "Storage tiers from zero-setup local to self-hosted Postgres + pgvector, plus a REST API server and an MCP server for Claude Code, Cursor and any MCP client."
-                ],
-                links: [
-                    { text: "GitHub ↗", url: "https://github.com/thebunnyweb/cortex-memory", primary: true },
-                    { text: "PyPI: cortex-memory ↗", url: "https://pypi.org/project/cortex-memory/" }
                 ]
             },
             {
@@ -1968,22 +2138,6 @@
                     { text: "Download OpenMug APK ↓", url: "assets/openmug.apk", download: "openmug.apk", primary: true }
                 ]
             },
-            {
-                id: "rasalens",
-                tag: "Code",
-                title: "RasaLens — analytics for your Rasa tracker store",
-                src: "rasalens.vercel.app · React",
-                url: "https://rasalens.vercel.app",
-                body: [
-                    "Rasa's tracker store is where every conversation your bot has ever had quietly piles up — and nobody looks at it. RasaLens is a quick analytics visualizer that reads the store and shows you what users actually do with your bot.",
-                    "Built with React + Vite, pointed at your tracker store, and deployed to Vercel. The kind of internal tool that saves a team hours of guessing every sprint."
-                ],
-                links: [
-                    { text: "Launch App ↗", url: "https://rasalens.vercel.app", primary: true },
-                    { text: "GitHub ↗", url: "https://github.com/thebunnyweb/rasalens" }
-                ]
-            },
-            { id: "mcp-clients", tag: "Article", title: "Awesome MCP Clients — the map of the MCP ecosystem", src: "curated list", url: "https://github.com/thebunnyweb/awesome-mcp-clients" },
             { id: "last-ten-percent", tag: "Note", title: "The last ten percent", src: "4 min", body: ["Most software is mediocre because nobody finishes it. The website loads, the button clicks, the data shows up — that's the first ninety percent, and most people stop there.", "The last ten percent is the empty state, the tooltip that explains why a button is disabled, the shortcut you discover by accident. It's never in the ticket and never rewarded in standup.", "So I block half a day for polish and defend it like a release blocker. A thousand tiny corrections is the whole difference between software that feels fine and software that feels inevitable."] },
             { id: "worst-minute", tag: "Note", title: "Design for the worst minute", src: "3 min", body: ["Working on trader risk screens taught me the average user experience is a lie.", "Software lives or dies on its worst minute — the spike, the slow API, the bad-internet day. Build the loading, partial-data and 'something's wrong' states first.", "Once those are right, the calm Tuesday afternoon takes care of itself. The reverse is never true."] },
             { id: "design-system", tag: "Note", title: "A design system is not a design", src: "5 min", body: ["A design system is a set of correct atoms. A great product is a series of correct decisions about which atoms, in what order, with how much air between them.", "Handing engineers a component library and calling it done is the most common failure I've seen in big-company UI work. The pieces look great alone and fight on the page.", "What makes a product feel coherent is hierarchy, rhythm and restraint. The system is the kit; the product is the song."] },
@@ -1992,20 +2146,24 @@
             { id: "taste", tag: "Note", title: "Taste is a skill, not a trait", src: "4 min", body: ["People say 'I don't have taste' the way they say 'I'm bad at math'. Both are training problems.", "Study work you admire on purpose, with notes: what is it doing that's unusual, and what ordinary thing is it doing unusually well?", "After enough reps you start to see the boring default in your own work — and reach past it."] },
             { id: "ship-tuesday", tag: "Note", title: "Ship on Tuesday, demo on Friday", src: "2 min", body: ["Ship on Tuesday and you have four days to fix what breaks. Ship on Friday afternoon and you've planned your weekend.", "Demo on Friday and it's the last thing people remember from the week. The same demo on Monday is buried by Tuesday.", "Embarrassingly, these two habits have mattered more to my career than most technical decisions."] }
         ];
-        const list = document.getElementById('reads'), fl = document.getElementById('filters'), toast = Object.assign(document.createElement('div'), { className: 'toast' }); document.body.append(toast);
-        const tags = ['All', ...['Note', 'Video', 'Code', 'Article'].filter(t => READS.some(r => r.tag === t))]; let cur = 'All';
-        if (tags.length < 3) fl.style.display = 'none'; fl.innerHTML = tags.map(t => '<button class="filter" aria-pressed="' + (t === 'All') + '">' + t + '</button>').join('');
-        const ICON = { Video: '<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>', Code: '<svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>', Article: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></svg>', Note: '<svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"/></svg>' };
-        let showAll = false; const LIMIT = 6;
-        function render() {
-            const rows = READS.filter(r => cur === 'All' || r.tag === cur);
-            const vis = showAll ? rows : rows.slice(0, LIMIT);
-            list.innerHTML = vis.map(r => '<li class="read" id="read-' + r.id + '"><a class="row" href="' + (r.url && !r.body ? r.url : '#read-' + r.id) + '"' + (r.url && !r.body ? ' target="_blank" rel="noopener"' : ' data-note="' + r.id + '"') + '><span class="ic" title="' + r.tag + '">' + (ICON[r.tag] || ICON.Article) + '</span><span class="t">' + r.title + ' <span class="src">' + r.src + '</span></span><span class="go"><button class="copy" data-id="' + r.id + '" title="Copy link">#</button><span class="arrow">' + (r.url && !r.body ? '↗' : '→') + '</span></span></a></li>').join('') + (rows.length > LIMIT ? '<li class="more-row"><button class="filter" id="showAll">' + (showAll ? 'Show less' : 'Show all ' + rows.length) + '</button></li>' : '');
-        }
-        render();
-        fl.addEventListener('click', e => { const b = e.target.closest('.filter'); if (!b) return; cur = b.textContent; fl.querySelectorAll('.filter').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
+        /* ===== Work — project cards ===== */
+        const EMOJI = { moka: "🐶", ghostsay: "👻", boop: "🐾", "park-pilot": "🎢", openmug: "☕" };
+        const FEATURED = new Set(["moka", "ghostsay", "boop"]);
+        const grid = document.getElementById('workGrid');
+        grid.innerHTML = READS.filter(r => r.links || r.tag === 'Article').map(r => {
+            const f = FEATURED.has(r.id);
+            const parts = r.title.split(' — ');
+            const name = parts[0], tagline = parts.slice(1).join(' — ');
+            const desc = r.body ? r.body[0] : tagline;
+            const links = r.links || [{ text: 'View ↗', url: r.url, primary: true }];
+            return '<article class="card' + (f ? ' card--featured' : '') + '" id="proj-' + r.id + '"><div class="card__top"><span class="card__emoji">' + (EMOJI[r.id] || '✨') + '</span><span class="card__tag">' + r.src + '</span></div><h3 class="card__title">' + name + '</h3><p class="card__desc">' + desc + '</p><div class="card__links">' + links.map(l => '<a class="card__link' + (l.primary ? ' card__link--primary' : '') + '" href="' + l.url + '"' + (l.download ? ' download="' + l.download + '"' : ' target="_blank" rel="noopener"') + '>' + l.text + '</a>').join('') + '</div></article>';
+        }).join('');
+
+        /* ===== Writing — notes list ===== */
+        const list = document.getElementById('notes'), toast = Object.assign(document.createElement('div'), { className: 'toast' }); document.body.append(toast);
+        const ICON = { Note: '<svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"/></svg>' };
+        list.innerHTML = READS.filter(r => r.tag === 'Note').map(r => '<li class="read" id="read-' + r.id + '"><a class="row" href="#read-' + r.id + '" data-note="' + r.id + '"><span class="ic" title="Note">' + ICON.Note + '</span><span class="t">' + r.title + ' <span class="src">' + r.src + '</span></span><span class="go"><button class="copy" data-id="' + r.id + '" title="Copy link">#</button><span class="arrow">→</span></span></a></li>').join('');
         list.addEventListener('click', e => {
-            if (e.target.id === 'showAll') { showAll = !showAll; render(); return; }
             const n = e.target.closest('[data-note]');
             if (n && !e.target.closest('.copy')) { e.preventDefault(); openNote(n.dataset.note); return; }
             const c = e.target.closest('.copy');

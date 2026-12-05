@@ -237,7 +237,27 @@
             bottom: 10%;
             width: 112%;
             transform: translateX(-50%);
-            display: block
+            display: block;
+            transition: transform .3s ease-out;
+            filter: saturate(1.1) contrast(1.05)
+        }
+
+        .avatar:hover .avatar__disc img {
+            transform: translateX(-50%) scale(1.04)
+        }
+
+        .avatar__disc::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(255,255,255,.15) 0%, transparent 50%);
+            pointer-events: none;
+            transition: opacity .3s
+        }
+
+        .avatar:hover .avatar__disc::after {
+            opacity: .6
         }
 
         .avatar__float {

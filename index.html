@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Harsh — engineer, NYC</title>
+    <meta name="description" content="Harsh is an engineer in New York. Developer tools, AI agents and small useful apps: Moka, ghostsay, boop, Park Pilot, OpenMug.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link
         href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap"
@@ -228,48 +229,34 @@
             background: var(--soft);
             border: 2.5px solid var(--ink);
             box-shadow: 6px 6px 0 var(--ink);
-            overflow: hidden
+            overflow: hidden;
+            transition: transform .3s cubic-bezier(.2, .7, .3, 1), box-shadow .3s cubic-bezier(.2, .7, .3, 1)
         }
 
+        /* fill the circle and frame the face: hair to chin, centred */
         .avatar__disc img {
-            position: absolute;
-            left: 50%;
-            bottom: -18%;
-            width: 112%;
-            transform: translateX(-50%);
+            width: 100%;
+            height: 100%;
             display: block;
-            transition: transform .3s ease-out;
-            filter: saturate(1.1) contrast(1.05)
+            object-fit: cover;
+            object-position: 50% 26%;
+            transform: scale(1.08);
+            transform-origin: 50% 38%;
+            transition: transform .6s cubic-bezier(.2, .7, .3, 1)
+        }
+
+        .avatar:hover .avatar__disc {
+            transform: translate(-3px, -3px);
+            box-shadow: 9px 9px 0 var(--ink)
         }
 
         .avatar:hover .avatar__disc img {
-            transform: translateX(-50%) scale(1.04)
-        }
-
-        .avatar__disc::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: 50%;
-            background: linear-gradient(135deg, rgba(255,255,255,.15) 0%, transparent 50%);
-            pointer-events: none;
-            transition: opacity .3s
-        }
-
-        .avatar:hover .avatar__disc::after {
-            opacity: .6
+            transform: scale(1.12)
         }
 
         .avatar__float {
             position: absolute;
-            inset: 0;
-            animation: bob 5s ease-in-out infinite
-        }
-
-        @keyframes bob {
-            50% {
-                transform: translateY(-8px) rotate(-1deg)
-            }
+            inset: 0
         }
 
         .bubble {
@@ -283,8 +270,7 @@
             font-weight: 500;
             font-size: 16px;
             box-shadow: 3px 3px 0 var(--ink);
-            white-space: nowrap;
-            animation: bob 5s .6s ease-in-out infinite
+            white-space: nowrap
         }
 
         .bubble::after {
@@ -313,79 +299,12 @@
         .spark {
             position: absolute;
             color: var(--accent);
-            animation: twinkle 2.6s ease-in-out infinite
+            opacity: .85
         }
 
         .spark svg {
             width: 100%;
             height: 100%
-        }
-
-        @keyframes twinkle {
-
-            0%,
-            100% {
-                transform: scale(.6) rotate(0);
-                opacity: .4
-            }
-
-            50% {
-                transform: scale(1) rotate(20deg);
-                opacity: 1
-            }
-        }
-
-        .avatar {
-            cursor: pointer
-        }
-
-        .avatar__disc {
-            transition: transform .25s ease-out
-        }
-
-        .avatar__float.poke .avatar__disc {
-            animation: poke .55s cubic-bezier(.3, 1.6, .5, 1)
-        }
-
-        @keyframes poke {
-            0% {
-                transform: scale(1)
-            }
-
-            30% {
-                transform: scale(.9, 1.08) rotate(-4deg)
-            }
-
-            60% {
-                transform: scale(1.06, .95) rotate(3deg)
-            }
-
-            100% {
-                transform: scale(1)
-            }
-        }
-
-        .burst {
-            position: absolute;
-            width: 14px;
-            height: 14px;
-            margin: -7px;
-            background: var(--accent);
-            clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-            animation: burst .7s ease-out forwards;
-            pointer-events: none;
-            z-index: 5
-        }
-
-        .burst:nth-child(odd) {
-            background: var(--ink)
-        }
-
-        @keyframes burst {
-            to {
-                transform: translate(var(--dx), var(--dy)) rotate(180deg) scale(.3);
-                opacity: 0
-            }
         }
 
         .hero-bg {
@@ -1137,27 +1056,6 @@
             transform: rotate(-4deg) translateY(4px)
         }
 
-        .pet[data-act=sing] .arm-r {
-            transform: rotate(-112deg)
-        }
-
-        .pet[data-act=sing] .arm-l {
-            animation: strumA 1s ease-in-out infinite
-        }
-
-        .pet[data-act=sing] .head {
-            animation: sway 1s ease-in-out infinite
-        }
-
-        .pet[data-act=sing] .mouth {
-            display: none
-        }
-
-        .pet[data-act=sing] .mouth-o {
-            display: block;
-            animation: bounce .5s infinite
-        }
-
         .pet[data-act=game] .arm-l {
             transform: rotate(-40deg)
         }
@@ -1175,35 +1073,6 @@
             transform: scaleY(.45)
         }
 
-        .pet[data-act=ski] .cat {
-            animation: skiA 1.2s ease-in-out infinite alternate
-        }
-
-        @keyframes skiA {
-            from {
-                transform: rotate(-14deg) translate(-18px, -6px)
-            }
-
-            to {
-                transform: rotate(-14deg) translate(18px, 6px)
-            }
-        }
-
-        .pet[data-act=ski] .arm-l {
-            transform: rotate(40deg)
-        }
-
-        .pet[data-act=ski] .arm-r {
-            transform: rotate(-40deg)
-        }
-
-        .pet[data-act=boat] .cat {
-            animation: rockb 1.8s ease-in-out infinite
-        }
-
-        .pet[data-act=boat] .arm-r {
-            transform: rotate(-118deg)
-        }
 
         .pet[data-act=linkedin] .arm-r {
             animation: waveA .5s ease-in-out infinite alternate
@@ -1268,11 +1137,11 @@
             }
         }
 
-        /* work cards */
+        /* work: bento of live tool previews */
         .work-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 22px
+            gap: 24px
         }
 
         .card {
@@ -1280,39 +1149,35 @@
             border-radius: var(--r);
             background: var(--paper);
             box-shadow: 5px 5px 0 var(--ink);
-            padding: 26px 24px 22px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
-            transition: transform .18s, box-shadow .18s;position: relative
+            overflow: hidden;
+            transition: transform .18s, box-shadow .18s;
+            position: relative
         }
 
         .card:hover {
-            transform: translate(-3px, -3px) rotate(-.4deg);
+            transform: translate(-3px, -3px);
             box-shadow: 8px 8px 0 var(--ink)
         }
 
-        .card--featured {
-            background: var(--soft)
+        .card--wide {
+            grid-column: span 2
+        }
+
+        .card__body {
+            padding: 20px 22px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1
         }
 
         .card__top {
             display: flex;
-            align-items: center;
+            align-items: baseline;
             justify-content: space-between;
             gap: 10px
-        }
-
-        .card__emoji {
-            width: 54px;
-            height: 54px;
-            border-radius: 50%;
-            background: var(--paper);
-            border: 2px solid var(--ink);
-            display: grid;
-            place-items: center;
-            font-size: 27px;
-            flex-shrink: 0
         }
 
         .card__tag {
@@ -1326,48 +1191,52 @@
 
         .card__title {
             font-weight: 600;
-            font-size: 24px;
+            font-size: 26px;
             letter-spacing: -.02em;
             margin: 0;
             line-height: 1.1
         }
 
-        .card--featured .card__title {
-            font-size: 28px
+        .card__line {
+            margin: 0;
+            font-weight: 500;
+            font-size: 16.5px;
+            line-height: 1.35
         }
 
         .card__desc {
             margin: 0;
-            font-size: 15.5px;
+            font-size: 15px;
             color: var(--ink-2);
             line-height: 1.5;
             flex: 1;
             display: -webkit-box;
-            -webkit-line-clamp: 4;
+            -webkit-line-clamp: 3;
             -webkit-box-orient: vertical;
             overflow: hidden
         }
 
-        .card--featured .card__desc {
-            -webkit-line-clamp: unset;
-            display: block
+        .card--wide .card__desc {
+            -webkit-line-clamp: 2
         }
 
         .card__links {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 4px
+            gap: 6px;
+            margin-top: 8px
         }
 
         .card__link {
-            font-size: 13.5px;
+            font: inherit;
+            font-size: 13px;
             font-weight: 500;
-            padding: 6px 13px;
+            padding: 6px 11px;
             border: 2px solid var(--ink);
             border-radius: 999px;
             background: var(--paper);
             color: var(--ink);
+            cursor: pointer;
             transition: background .15s, transform .15s
         }
 
@@ -1385,6 +1254,433 @@
         .card__link--primary:hover {
             background: var(--accent);
             color: var(--ink)
+        }
+
+        .card__more {
+            border-style: dashed;
+            background: none
+        }
+
+        /* preview screens */
+        .screen {
+            position: relative;
+            height: 248px;
+            border-bottom: 2.5px solid var(--ink);
+            background: #241210;
+            color: #F3E7D3;
+            font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            overflow: hidden
+        }
+
+        .screen__bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 12px;
+            border-bottom: 1px solid rgba(243, 231, 211, .12);
+            font-size: 11px;
+            letter-spacing: .04em;
+            color: rgba(243, 231, 211, .55);
+            white-space: nowrap
+        }
+
+        .screen__bar i {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: rgba(243, 231, 211, .22);
+            flex-shrink: 0
+        }
+
+        .screen__bar i:first-child {
+            background: var(--accent)
+        }
+
+        .screen__bar span {
+            margin-left: 8px;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .screen__bar em {
+            margin-left: auto;
+            font-style: normal
+        }
+
+        .screen__body {
+            padding: 12px 14px;
+            white-space: pre-wrap;
+            word-break: break-word
+        }
+
+        .screen--light {
+            background: var(--soft);
+            color: var(--ink)
+        }
+
+        .screen--light .screen__bar {
+            border-color: color-mix(in oklab, var(--ink) 14%, transparent);
+            color: var(--ink-2)
+        }
+
+        .screen--light .screen__bar i {
+            background: color-mix(in oklab, var(--ink) 18%, transparent)
+        }
+
+        .screen--light .screen__bar i:first-child {
+            background: var(--accent)
+        }
+
+        .caret {
+            display: inline-block;
+            width: .55em;
+            height: 1.15em;
+            background: currentColor;
+            vertical-align: -.22em;
+            animation: blink 1s steps(2) infinite
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0
+            }
+        }
+
+        .t-dim {
+            color: rgba(243, 231, 211, .5)
+        }
+
+        .t-acc {
+            color: var(--accent)
+        }
+
+        .t-ok {
+            color: #A8D58A
+        }
+
+        .t-warn {
+            color: #FF9282
+        }
+
+        .t-key {
+            border: 1px solid rgba(243, 231, 211, .35);
+            border-radius: 4px;
+            padding: 0 4px
+        }
+
+        .live {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #A8D58A;
+            margin-right: 6px;
+            vertical-align: 1px;
+            animation: pulse 1.6s ease-in-out infinite
+        }
+
+        @keyframes pulse {
+            50% {
+                opacity: .3
+            }
+        }
+
+        /* ghostsay */
+        .gs-g {
+            display: inline-block;
+            animation: gsfloat 2.4s ease-in-out infinite
+        }
+
+        @keyframes gsfloat {
+            50% {
+                transform: translateY(-4px)
+            }
+        }
+
+        .gs--ghost .gs-g {
+            color: #FBF6EC
+        }
+
+        .gs--fire .gs-g {
+            color: #FFB04A;
+            text-shadow: 0 0 10px rgba(255, 120, 40, .7)
+        }
+
+        .gs--party .gs-g {
+            color: #FF6EC7;
+            animation: gsfloat 2.4s ease-in-out infinite, hue 1.6s linear infinite
+        }
+
+        .gs--matrix .gs-g {
+            color: #7CFF8A;
+            text-shadow: 0 0 8px rgba(124, 255, 138, .6)
+        }
+
+        @keyframes hue {
+            to {
+                filter: hue-rotate(360deg)
+            }
+        }
+
+        /* boop */
+        .bp-cmd {
+            margin: 10px 0 8px;
+            padding: 7px 10px;
+            border-left: 3px solid var(--accent);
+            background: rgba(232, 137, 60, .14);
+            color: #FFE2C6;
+            border-radius: 0 6px 6px 0
+        }
+
+        .bp-cmd.risky {
+            border-color: #FF9282;
+            background: rgba(255, 146, 130, .12)
+        }
+
+        /* moka */
+        .mk-h,
+        .mk-row {
+            display: grid;
+            grid-template-columns: 64px 16px 96px minmax(0, 1fr) 44px;
+            gap: 10px;
+            padding: 3px 8px;
+            border-radius: 5px
+        }
+
+        .mk-h {
+            color: rgba(243, 231, 211, .4);
+            font-size: 10.5px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            margin-bottom: 4px
+        }
+
+        .mk-row {
+            white-space: nowrap;
+            animation: rowIn .35s ease-out
+        }
+
+        .mk-row>span {
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .mk-row.new {
+            background: rgba(232, 137, 60, .16)
+        }
+
+        .mk-ms {
+            text-align: right;
+            color: rgba(243, 231, 211, .5)
+        }
+
+        @keyframes rowIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px)
+            }
+        }
+
+        /* park pilot */
+        .pp {
+            font-family: 'Fredoka', system-ui, sans-serif;
+            white-space: normal;
+            padding: 10px 16px
+        }
+
+        .pp-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 34% 52px;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 0;
+            font-size: 15px;
+            border-bottom: 1.5px dashed color-mix(in oklab, var(--ink) 14%, transparent)
+        }
+
+        .pp-row:last-child {
+            border-bottom: 0
+        }
+
+        .pp-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .pp-go {
+            display: none;
+            margin-left: 6px;
+            font: 500 10px 'DM Mono', monospace;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: var(--ink);
+            color: var(--paper);
+            vertical-align: 2px
+        }
+
+        .pp-row.best .pp-go {
+            display: inline-block
+        }
+
+        .pp-bar {
+            height: 8px;
+            border-radius: 99px;
+            background: color-mix(in oklab, var(--ink) 12%, transparent);
+            overflow: hidden
+        }
+
+        .pp-bar b {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            transition: width .9s cubic-bezier(.3, .8, .3, 1), background-color .9s
+        }
+
+        .pp-min {
+            text-align: right;
+            font-weight: 500;
+            font-variant-numeric: tabular-nums
+        }
+
+        /* openmug */
+        .mug {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: calc(100% - 33px);
+            padding: 6px 14px 12px;
+            white-space: normal
+        }
+
+        .mug svg {
+            width: 158px;
+            height: 158px;
+            touch-action: none;
+            cursor: grab;
+            border-radius: 50%;
+            overflow: visible
+        }
+
+        .mug svg:active {
+            cursor: grabbing
+        }
+
+        .mug-track {
+            fill: none;
+            stroke: color-mix(in oklab, var(--ink) 13%, transparent);
+            stroke-width: 12;
+            stroke-linecap: round
+        }
+
+        .mug-arc {
+            fill: none;
+            stroke: var(--accent);
+            stroke-width: 12;
+            stroke-linecap: round
+        }
+
+        .mug-knob {
+            fill: var(--paper);
+            stroke: var(--ink);
+            stroke-width: 3;
+            transition: r .15s
+        }
+
+        .mug svg:hover .mug-knob,
+        .mug svg:focus-visible .mug-knob {
+            r: 11
+        }
+
+        .mug-temp {
+            font: 600 36px 'Fredoka', sans-serif;
+            text-anchor: middle;
+            fill: var(--ink)
+        }
+
+        .mug-sub {
+            font: 500 10.5px 'DM Mono', monospace;
+            letter-spacing: .08em;
+            text-anchor: middle;
+            fill: var(--ink-2);
+            text-transform: uppercase
+        }
+
+        .mug-status {
+            font: 500 12px 'DM Mono', monospace;
+            color: var(--ink-2);
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .mug-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            animation: pulse 1.2s ease-in-out infinite
+        }
+
+        .mug-dot.ok {
+            background: #6FAE57;
+            animation: none
+        }
+
+        .mug-hint {
+            position: absolute;
+            right: 12px;
+            top: 44px;
+            font: 500 11px 'DM Mono', monospace;
+            color: var(--ink-2);
+            padding: 3px 8px;
+            border: 1.5px dashed color-mix(in oklab, var(--ink) 35%, transparent);
+            border-radius: 999px;
+            transition: opacity .3s
+        }
+
+        .mug-hint.gone {
+            opacity: 0
+        }
+
+        .sec-note {
+            margin: 0;
+            max-width: 300px;
+            font-size: 15.5px;
+            color: var(--ink-2);
+            text-wrap: pretty
+        }
+
+        .arr {
+            color: var(--accent)
+        }
+
+        /* a11y */
+        a:focus-visible,
+        button:focus-visible,
+        [tabindex]:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 3px
+        }
+
+        .skip {
+            position: absolute;
+            left: 12px;
+            top: -60px;
+            z-index: 100;
+            background: var(--ink);
+            color: var(--paper);
+            padding: 8px 14px;
+            border-radius: 999px
+        }
+
+        .skip:focus {
+            top: 12px;
+            color: var(--paper)
         }
 
         /* sections */
@@ -1507,162 +1803,6 @@
             background: var(--soft)
         }
 
-        /* shelf (compact) */
-        .h2-sm {
-            font-size: clamp(26px, 3vw, 34px)
-        }
-
-        main {
-            display: flex;
-            flex-direction: column
-        }
-
-        #work {
-            order: 1
-        }
-
-        #writing {
-            order: 2
-        }
-
-        #about {
-            order: 3
-        }
-
-        #writing {
-            padding: 64px 0
-        }
-
-        #writing .sec-head {
-            margin-bottom: 20px;
-            align-items: flex-end
-        }
-
-        .filters {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap
-        }
-
-        .filter {
-            font: inherit;
-            font-size: 13px;
-            padding: 4px 12px;
-            border: 2px solid var(--ink);
-            border-radius: 999px;
-            background: var(--paper);
-            color: var(--ink);
-            cursor: pointer
-        }
-
-        .filter[aria-pressed="true"] {
-            background: var(--ink);
-            color: var(--paper)
-        }
-
-        .reads {
-            list-style: none;
-            margin: 0;
-            padding: 0;
-            border-top: 2px solid var(--ink);
-            max-width: 760px
-        }
-
-        .read {
-            border-bottom: 1.5px solid color-mix(in oklab, var(--ink) 30%, transparent);
-            scroll-margin-top: 24px
-        }
-
-        .read a.row {
-            display: grid;
-            grid-template-columns: 28px minmax(0, 1fr) auto;
-            gap: 14px;
-            align-items: center;
-            padding: 11px 6px;
-            transition: background .2s, padding .2s
-        }
-
-        .read a.row:hover {
-            background: var(--soft);
-            padding-left: 12px;
-            color: var(--ink)
-        }
-
-        .ic svg {
-            width: 18px;
-            height: 18px;
-            fill: none;
-            stroke: var(--ink-2);
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            display: block
-        }
-
-        .read .t {
-            font-weight: 500;
-            font-size: 17px;
-            line-height: 1.3;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis
-        }
-
-        .read .src {
-            font-size: 14px;
-            color: var(--ink-2);
-            font-weight: 400
-        }
-
-        .read .go {
-            display: flex;
-            gap: 6px;
-            align-items: center
-        }
-
-        .read .arrow {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            border: 1.5px solid var(--ink);
-            display: grid;
-            place-items: center;
-            font-size: 13px;
-            transition: transform .2s, background .2s
-        }
-
-        .read a.row:hover .arrow {
-            transform: rotate(-45deg);
-            background: var(--accent)
-        }
-
-        .copy {
-            width: 26px;
-            height: 26px;
-            border-radius: 50%;
-            border: 1.5px dashed var(--ink);
-            background: none;
-            color: var(--ink);
-            cursor: pointer;
-            display: grid;
-            place-items: center;
-            font-size: 11px;
-            opacity: 0;
-            transition: opacity .2s
-        }
-
-        .read a.row:hover .copy {
-            opacity: 1
-        }
-
-        .read.hl {
-            background: color-mix(in oklab, var(--accent) 16%, transparent)
-        }
-
-        .more-row {
-            padding: 12px 0 0
-        }
-
         .note {
             border: 2.5px solid var(--ink);
             border-radius: var(--r);
@@ -1714,13 +1854,6 @@
             border-top: 1.5px solid color-mix(in oklab, var(--ink) 20%, transparent);
         }
 
-        .note-sign {
-            margin-top: 18px;
-            font-family: 'DM Mono', monospace;
-            font-size: 13px;
-            color: var(--ink-2)
-        }
-
         .note-x {
             position: absolute;
             top: 14px;
@@ -1740,27 +1873,6 @@
             background: var(--accent)
         }
 
-        .toast {
-            position: fixed;
-            left: 50%;
-            bottom: 28px;
-            transform: translate(-50%, 20px);
-            opacity: 0;
-            background: var(--ink);
-            color: var(--paper);
-            padding: 10px 18px;
-            border-radius: 999px;
-            font-size: 15px;
-            transition: .25s;
-            pointer-events: none;
-            z-index: 50
-        }
-
-        .toast.on {
-            opacity: 1;
-            transform: translate(-50%, 0)
-        }
-
         @media (max-width:980px) {
             .work-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr))
@@ -1772,8 +1884,18 @@
                 grid-template-columns: 1fr
             }
 
-            .read .t {
-                white-space: normal
+            .card--wide {
+                grid-column: auto
+            }
+
+            .mk-h,
+            .mk-row {
+                grid-template-columns: 16px 84px minmax(0, 1fr) 36px
+            }
+
+            .mk-time,
+            .mk-h span:first-child {
+                display: none
             }
         }
 
@@ -1834,15 +1956,15 @@
         }
     </style>
 </head>
-
 <body>
+    <a class="skip" href="#work">Skip to work</a>
     <div class="wrap">
         <header class="nav">
             <a class="logo" href="#top">harsh<span>.</span></a>
-            <nav class="nav-links">
+            <nav class="nav-links" aria-label="Primary">
                 <a class="btn btn--sm" href="#work">Work</a>
-                <a class="btn btn--sm" href="#writing">Writing</a>
                 <a class="btn btn--sm" href="#about">About</a>
+                <a class="btn btn--sm" href="https://github.com/thebunnyweb" target="_blank" rel="noopener">GitHub ↗</a>
                 <a class="btn btn--sm btn--solid" href="https://www.linkedin.com/in/reachharsh" target="_blank"
                     rel="noopener">LinkedIn ↗</a>
             </nav>
@@ -1877,22 +1999,21 @@
             </div>
             <div class="hero">
                 <div>
-                    <div class="mono"><span class="dot"></span>Senior engineer · New York</div>
+                    <div class="mono"><span class="dot"></span>Engineer · New York</div>
                     <h1>Hi, I'm <em>Harsh.<svg viewBox="0 0 300 18" preserveAspectRatio="none">
                                 <path d="M4 12 C 60 4, 120 16, 180 8 S 270 6, 296 11"></path>
                             </svg></em></h1>
-                    <p class="lede">Eleven years of shipping software across five cities. Today I'm a senior engineer at
-                        Bank of America in New York, building things people actually use — lately, a lot of them are AI
-                        agents.</p>
+                    <p class="lede">I design and build software. By day at Bank of America; after hours, small tools
+                        for developers and everyday annoyances. A few of them are running just below.</p>
                     <div class="ctas">
-                        <a class="btn btn--solid" href="https://www.linkedin.com/in/reachharsh" target="_blank"
-                            rel="noopener">
-                            <svg viewBox="0 0 24 24" fill="currentColor">
+                        <a class="btn btn--solid" href="#work">See the work <span aria-hidden="true">↓</span></a>
+                        <a class="btn" href="https://www.linkedin.com/in/reachharsh" target="_blank" rel="noopener">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                 <path
                                     d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.2c0-1.24-.02-2.84-1.73-2.84-1.73 0-2 1.35-2 2.75V21h-4z">
                                 </path>
                             </svg>
-                            Connect on LinkedIn</a>
+                            LinkedIn</a>
                     </div>
                 </div>
                 <div class="avatar">
@@ -1930,11 +2051,22 @@
                 </div>
             </div>
 
+            <section id="work">
+                <div class="sec-head">
+                    <div>
+                        <div class="mono"><span class="dot"></span>Work</div>
+                        <h2>Things I've built.</h2>
+                    </div>
+                    <p class="sec-note">Each preview is a small working model of the real tool. The mug dial turns.</p>
+                </div>
+                <div class="work-grid" id="workGrid"></div>
+            </section>
+
             <section id="about">
                 <div class="sec-head">
                     <div>
                         <div class="mono"><span class="dot"></span>About</div>
-                        <h2>Five cities, one habit:<br>caring about the last ten percent.</h2>
+                        <h2>Mumbai <span class="arr">→</span> Dublin <span class="arr">→</span> New York.</h2>
                     </div>
                 </div>
                 <div class="about">
@@ -1998,21 +2130,17 @@
                                 <p id="petLine"></p>
                             </div>
                         </aside>
-                        <p>I started in 2014 writing <b>Sitecore sites for pharma clients</b> at Accenture. Then
-                            Publicis Sapient taught me that craft isn't optional — we built design-obsessed sites for
-                            clients like Emaar in Dubai.</p>
-                        <p>At Bank of America I moved from <b>trader risk screens in Mumbai</b>, to the UI team in
-                            Dublin, to <b>New York in 2022</b>, where I build and lead engineering work across the bank.
-                        </p>
+                        <p>I started in 2014 building <b>Sitecore sites for pharma clients</b> at Accenture, then moved
+                            to Publicis Sapient to build design-led sites for clients like Emaar in Dubai.</p>
+                        <p>At Bank of America I went from <b>trader risk screens in Mumbai</b>, to the UI team in
+                            Dublin, to <b>New York in 2022</b>, where I lead engineering work across the bank.</p>
                         <p style="margin-bottom:12px">Off the clock:</p>
                         <div class="chips">
                             <span class="chip" data-act="guitar">Guitar</span><span class="chip"
                                 data-act="karate">Karate black belt</span><span class="chip" data-act="car">Cars &amp;
                                 long drives</span><span class="chip" data-act="cook">Cooking</span><span class="chip"
-                                data-act="chip">Microcontrollers</span><span class="chip" data-act="sing">Singing
-                                (badly)</span><span class="chip" data-act="game">Gaming</span><span class="chip"
-                                data-act="ski">Learning to ski</span><span class="chip" data-act="boat">Learning to
-                                drive a boat</span>
+                                data-act="chip">Microcontrollers</span><span class="chip"
+                                data-act="game">Gaming</span>
                         </div>
                     </div>
                     <ol class="path">
@@ -2029,37 +2157,16 @@
                     </ol>
                 </div>
             </section>
-
-            <section id="work">
-                <div class="sec-head">
-                    <div>
-                        <div class="mono"><span class="dot"></span>Work</div>
-                        <h2>Things I've made &amp; shipped.</h2>
-                    </div>
-                </div>
-                <div class="work-grid" id="workGrid"></div>
-            </section>
-
-            <section id="writing">
-                <div class="sec-head">
-                    <div>
-                        <div class="mono"><span class="dot"></span>Writing</div>
-                        <h2>Field notes from the job.</h2>
-                    </div>
-                </div>
-                <ul class="reads" id="notes"></ul>
-            </section>
         </main>
 
-        <dialog class="note" id="note"><button class="note-x" aria-label="Close">×</button>
+        <dialog class="note" id="note" aria-labelledby="noteTitle"><button class="note-x" aria-label="Close">×</button>
             <div class="mono note-meta"></div>
-            <h3></h3>
+            <h3 id="noteTitle"></h3>
             <div class="note-body"></div>
-            <div class="note-sign">— Harsh</div>
         </dialog>
         <footer class="foot">
-            <div class="mono"><span class="dot"></span>Say hi</div>
-            <h2>Let's talk shop.</h2>
+            <div class="mono"><span class="dot"></span>Contact</div>
+            <h2>Say hello.</h2>
             <div class="ctas">
                 <a class="btn btn--solid" data-act="linkedin" href="https://www.linkedin.com/in/reachharsh"
                     target="_blank" rel="noopener">LinkedIn ↗</a>
@@ -2072,34 +2179,43 @@
 
 
     <script>
-        const lines = ["hey there.", "ask me about karate.", "11 years of shipping.", "Mumbai → Dublin → NYC.", "coffee? always.", "local LLMs, no API keys.", "npx ghostsay \"hi\"", "poke me."];
+        const lines = ["hey there.", "Mumbai → Dublin → NYC.", "coffee? always.", "npx ghostsay \"hi\"", "try the mug dial ↓"];
         let i = 0; const b = document.getElementById('bubble');
         setInterval(() => { b.classList.add('out'); setTimeout(() => { i = (i + 1) % lines.length; b.textContent = lines[i]; b.classList.remove('out') }, 250) }, 2800);
 
-        /* ===== Shelf — tag: "Note" (opens popup, needs body) | "Video" | "Code" | "Article" (need url) ===== */
-        const READS = [
+        /* ===== Work: projects. `wide` = big bento card, `light` = light preview screen ===== */
+        const PROJECTS = [
             {
-                id: "ghostsay",
-                tag: "Code",
-                title: "ghostsay — cowsay, but with a very serious animated performance",
-                src: "npm · terminal",
-                url: "https://github.com/thebunnyweb/ghostsay",
+                id: "moka", name: "Moka", line: "See every MCP message.", src: "npm · mokalabs.dev", wide: true,
+                bar: "moka · cursor ⇄ filesystem-mcp",
+                body: [
+                    "Chat with any LLM, plug in any MCP server, agent or skill, and inspect every call. Or put Moka in front of your AI editor — Copilot, Cursor, Claude, Gemini — and watch live what it sends to your MCP servers. One command, zero config, 100% local.",
+                    "Write tool tests and run them across several models at once; when they fail, Improve diagnoses why, proposes better tool descriptions, and verifies them on prompts the proposer never saw. Time-travel forks any reply from any step, and breakpoints pause a chat before or after a tool.",
+                    "Studio writes an MCP server in the browser and restarts it on save. Published to npm as @mokalabs/sandbox for the instant local sandbox, and @mokalabs/core for building custom agent runtimes."
+                ],
+                links: [
+                    { text: "Site & Docs ↗", url: "https://mokalabs.dev", primary: true },
+                    { text: "GitHub ↗", url: "https://github.com/mokahq/moka" },
+                    { text: "npm: @mokalabs/sandbox ↗", url: "https://www.npmjs.com/package/@mokalabs/sandbox" },
+                    { text: "npm: @mokalabs/core ↗", url: "https://www.npmjs.com/package/@mokalabs/core" }
+                ]
+            },
+            {
+                id: "ghostsay", name: "ghostsay", line: "cowsay, with a very serious animated performance.", src: "npm · terminal",
+                bar: "~ zsh",
                 body: [
                     "cowsay has been the same ASCII ghost for decades. ghostsay gives your terminal message a full animated performance: a 3D ghost floats up and says it in a speech bubble, a Matrix key decrypts it, a campfire burns it in, a mirror ball parties it, or a UFO beams it down.",
-                    "There are also painted scenes that keep living while your message is on screen — a New York skyline with a lit crown, Marine Drive in monsoon drizzle, the Burj Khalifa at golden hour, the Golden Gate with fog rolling in. Every city I've ever lived in is in there.",
+                    "There are also painted scenes that keep living while your message is on screen — a New York skyline with a lit crown, Marine Drive in monsoon drizzle, the Burj Khalifa at golden hour, the Golden Gate with fog rolling in.",
                     "One command, zero config: npx ghostsay \"ship it on friday\" --party. It loops until you ctrl+c, or --once leaves the result in your scrollback."
                 ],
                 links: [
                     { text: "GitHub ↗", url: "https://github.com/thebunnyweb/ghostsay", primary: true },
-                    { text: "npm: ghostsay ↗", url: "https://www.npmjs.com/package/ghostsay" }
+                    { text: "npm ↗", url: "https://www.npmjs.com/package/ghostsay" }
                 ]
             },
             {
-                id: "boop",
-                tag: "Code",
-                title: "boop — say it in English, get the command",
-                src: "Python · llama.cpp",
-                url: "https://github.com/thebunnyweb/boop",
+                id: "boop", name: "boop", line: "Say it in English, get the command.", src: "Python · llama.cpp",
+                bar: "~ zsh",
                 body: [
                     "boop is a tiny LLM that lives in your shell. Type \"find pdfs over 10mb in downloads\" and it shows you the find command — Enter runs it, Tab edits it first, Esc goes back to your prompt.",
                     "It runs a small open model (Qwen2.5-Coder 1.5B) via llama.cpp on your machine: no account, no API key, nothing leaves your computer. It keeps a small index of your folder names, so \"my anime folder\" resolves to ~/Media/Anime.",
@@ -2110,110 +2226,208 @@
                 ]
             },
             {
-                id: "moka",
-                tag: "Code",
-                title: "Moka — see every MCP message",
-                src: "npm · mokalabs.dev",
-                url: "https://mokalabs.dev",
+                id: "park-pilot", name: "Park Pilot", line: "Theme-park plans built on live wait times.", src: "Next.js 15 · Vercel", light: true,
+                bar: "park pilot · live waits",
                 body: [
-                    "Chat with any LLM, plug in any MCP server, agent or skill, and inspect every call. Or put Moka in front of your AI editor — Copilot, Cursor, Claude, Gemini — and watch live what it sends to your MCP servers. One command, zero config, 100% local.",
-                    "Write tool tests and run them across several models at once; when they fail, Improve diagnoses why, proposes better tool descriptions, and verifies them on prompts the proposer never saw. Time-travel forks any reply from any step, and breakpoints pause a chat before or after a tool.",
-                    "Studio writes an MCP server in the browser and restarts it on save. Published to npm as @mokalabs/sandbox for the instant local sandbox, and @mokalabs/core for building custom agent runtimes."
+                    "An AI touring planner connected to live wait times across ~130 theme parks worldwide.",
+                    "It builds minute-by-minute itineraries from real-time queue data (via queue-times.com), rope-drop strategy, Lightning Lane picks, walking distance, toddler rider-switch and parade times.",
+                    "Next.js 15 App Router, Tailwind + shadcn/ui, Auth.js v5, Prisma on Turso/libSQL, and a bring-your-own-key LLM layer for Anthropic, OpenAI, Gemini, Groq and OpenRouter."
                 ],
                 links: [
-                    { text: "Site & Docs ↗", url: "https://mokalabs.dev", primary: true },
-                    { text: "npm: @mokalabs/sandbox ↗", url: "https://www.npmjs.com/package/@mokalabs/sandbox" },
-                    { text: "npm: @mokalabs/core ↗", url: "https://www.npmjs.com/package/@mokalabs/core" },
-                    { text: "GitHub: mokahq/moka ↗", url: "https://github.com/mokahq/moka" }
+                    { text: "Open app ↗", url: "https://park-queues.vercel.app/", primary: true },
+                    { text: "GitHub ↗", url: "https://github.com/thebunnyweb/park-pilot" },
+                    { text: "queue-times.com ↗", url: "https://queue-times.com/" }
                 ]
             },
             {
-                id: "park-pilot",
-                tag: "Code",
-                title: "Park Pilot — AI theme-park planner with live wait times",
-                src: "park-queues.vercel.app · Next.js 15",
-                url: "https://park-queues.vercel.app/",
+                id: "openmug", name: "OpenMug", line: "Ember Mug control, minus the spinner.", src: "Android · BLE", light: true,
+                bar: "openmug",
                 body: [
-                    "Theme park touring shouldn't require juggling multiple spreadsheets, guessing crowd surges, and manually calculating wait times. Park Pilot is an AI-powered touring planner connected to live wait times across ~130 theme parks worldwide.",
-                    "It builds minute-by-minute touring itineraries factoring in real-time queue data from queue-times.com, rope-drop strategies, Lightning Lane selections, geographic walking optimization, toddler rider-switch, and parade anchors.",
-                    "Engineered with Next.js 15 App Router, Tailwind + shadcn/ui, Auth.js v5, Prisma with Turso/libSQL SQLite, and a bring-your-own-key LLM engine supporting Anthropic, OpenAI, Google Gemini, Groq, and OpenRouter."
+                    "A lightweight Android app that talks to an Ember Mug directly over Bluetooth Low Energy: no account, no cloud, no telemetry.",
+                    "It reconnects on launch without handshake loops, and puts the temperature dial and battery level on one screen.",
+                    "The APK is below if you want to sideload it."
                 ],
                 links: [
-                    { text: "Launch App ↗", url: "https://park-queues.vercel.app/", primary: true },
-                    { text: "View on GitHub ↗", url: "https://github.com/thebunnyweb/park-pilot" },
-                    { text: "Queue-Times Live Wait Integration ↗", url: "https://queue-times.com/" }
+                    { text: "Download APK ↓", url: "assets/openmug.apk", download: "openmug.apk", primary: true }
                 ]
-            },
-            {
-                id: "openmug",
-                tag: "Code",
-                title: "OpenMug (Android APK)",
-                src: "Android · Open Source",
-                body: [
-                    "Anyone who owns an Ember Mug knows the frustrating routine: you pour hot coffee, open the official app, and watch the spinner. The Bluetooth connection drops constantly, the app forgets your mug, hangs on reconnect loops, and demands an account login just to set a target temperature.",
-                    "OpenMug is a lightweight, open-source Android companion app built specifically to remove that nightmare. It communicates directly with the mug over Bluetooth Low Energy (BLE), reconnects in milliseconds on launch without failed handshakes, and requires zero cloud accounts, telemetry, or internet access.",
-                    "Direct temperature dial, reliable auto-reconnect, and battery status at a glance. You can download and install OpenMug directly below."
-                ],
-                links: [
-                    { text: "Download OpenMug APK ↓", url: "assets/openmug.apk", download: "openmug.apk", primary: true }
-                ]
-            },
-            { id: "last-ten-percent", tag: "Note", title: "The last ten percent", src: "4 min", body: ["Most software is mediocre because nobody finishes it. The website loads, the button clicks, the data shows up — that's the first ninety percent, and most people stop there.", "The last ten percent is the empty state, the tooltip that explains why a button is disabled, the shortcut you discover by accident. It's never in the ticket and never rewarded in standup.", "So I block half a day for polish and defend it like a release blocker. A thousand tiny corrections is the whole difference between software that feels fine and software that feels inevitable."] },
-            { id: "worst-minute", tag: "Note", title: "Design for the worst minute", src: "3 min", body: ["Working on trader risk screens taught me the average user experience is a lie.", "Software lives or dies on its worst minute — the spike, the slow API, the bad-internet day. Build the loading, partial-data and 'something's wrong' states first.", "Once those are right, the calm Tuesday afternoon takes care of itself. The reverse is never true."] },
-            { id: "design-system", tag: "Note", title: "A design system is not a design", src: "5 min", body: ["A design system is a set of correct atoms. A great product is a series of correct decisions about which atoms, in what order, with how much air between them.", "Handing engineers a component library and calling it done is the most common failure I've seen in big-company UI work. The pieces look great alone and fight on the page.", "What makes a product feel coherent is hierarchy, rhythm and restraint. The system is the kit; the product is the song."] },
-            { id: "leaving-india", tag: "Note", title: "How I thought about leaving India", src: "6 min", body: ["I get asked this a lot. The honest answer involves no spreadsheet.", "In 2020 the bank offered Dublin and I went. Eighteen months later I picked New York. What mattered was curiosity more than ambition, a safety net at the same company, and a willingness to be a beginner again.", "The move you're afraid of is almost always smaller than it looks from this side. The hard part is the first month. After that, it's just a city."] },
-            { id: "own-pr", tag: "Note", title: "Review your own PR first", src: "2 min", body: ["Before anyone else reviews my code, I read the diff like a stranger on a new team and leave comments on my own work.", "Half the time I fix five things before anyone sees it. The review gets faster, kinder and shorter — and your PRs become the ones people are happy to open."] },
-            { id: "taste", tag: "Note", title: "Taste is a skill, not a trait", src: "4 min", body: ["People say 'I don't have taste' the way they say 'I'm bad at math'. Both are training problems.", "Study work you admire on purpose, with notes: what is it doing that's unusual, and what ordinary thing is it doing unusually well?", "After enough reps you start to see the boring default in your own work — and reach past it."] },
-            { id: "ship-tuesday", tag: "Note", title: "Ship on Tuesday, demo on Friday", src: "2 min", body: ["Ship on Tuesday and you have four days to fix what breaks. Ship on Friday afternoon and you've planned your weekend.", "Demo on Friday and it's the last thing people remember from the week. The same demo on Monday is buried by Tuesday.", "Embarrassingly, these two habits have mattered more to my career than most technical decisions."] }
-        ];
-        /* ===== Work — project cards ===== */
-        const EMOJI = { moka: "🐶", ghostsay: "👻", boop: "🐾", "park-pilot": "🎢", openmug: "☕" };
-        const FEATURED = new Set(["moka", "ghostsay", "boop"]);
-        const grid = document.getElementById('workGrid');
-        grid.innerHTML = READS.filter(r => r.links || r.tag === 'Article').map(r => {
-            const f = FEATURED.has(r.id);
-            const parts = r.title.split(' — ');
-            const name = parts[0], tagline = parts.slice(1).join(' — ');
-            const desc = r.body ? r.body[0] : tagline;
-            const links = r.links || [{ text: 'View ↗', url: r.url, primary: true }];
-            return '<article class="card' + (f ? ' card--featured' : '') + '" id="proj-' + r.id + '"><div class="card__top"><span class="card__emoji">' + (EMOJI[r.id] || '✨') + '</span><span class="card__tag">' + r.src + '</span></div><h3 class="card__title">' + name + '</h3><p class="card__desc">' + desc + '</p><div class="card__links">' + links.map(l => '<a class="card__link' + (l.primary ? ' card__link--primary' : '') + '" href="' + l.url + '"' + (l.download ? ' download="' + l.download + '"' : ' target="_blank" rel="noopener"') + '>' + l.text + '</a>').join('') + '</div></article>';
-        }).join('');
-
-        /* ===== Writing — notes list ===== */
-        const list = document.getElementById('notes'), toast = Object.assign(document.createElement('div'), { className: 'toast' }); document.body.append(toast);
-        const ICON = { Note: '<svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"/></svg>' };
-        list.innerHTML = READS.filter(r => r.tag === 'Note').map(r => '<li class="read" id="read-' + r.id + '"><a class="row" href="#read-' + r.id + '" data-note="' + r.id + '"><span class="ic" title="Note">' + ICON.Note + '</span><span class="t">' + r.title + ' <span class="src">' + r.src + '</span></span><span class="go"><button class="copy" data-id="' + r.id + '" title="Copy link">#</button><span class="arrow">→</span></span></a></li>').join('');
-        list.addEventListener('click', e => {
-            const n = e.target.closest('[data-note]');
-            if (n && !e.target.closest('.copy')) { e.preventDefault(); openNote(n.dataset.note); return; }
-            const c = e.target.closest('.copy');
-            if (!c) return;
-            e.preventDefault();
-            e.stopPropagation();
-            const u = location.href.split('#')[0] + '#read-' + c.dataset.id;
-            navigator.clipboard?.writeText(u);
-            toast.textContent = 'Link copied';
-            toast.classList.add('on');
-            setTimeout(() => toast.classList.remove('on'), 1600);
-        });
-        const dlg = document.getElementById('note');
-        function openNote(id) {
-            const r = READS.find(x => x.id === id);
-            if (!r) return;
-            dlg.querySelector('h3').textContent = r.title;
-            dlg.querySelector('.note-meta').textContent = r.tag + ' · ' + r.src;
-            let html = r.body.map(p => '<p>' + p + '</p>').join('');
-            if (r.links && r.links.length) {
-                html += '<div class="note-links">' + r.links.map(l => '<a class="btn btn--sm' + (l.primary ? ' btn--solid' : '') + '" href="' + l.url + '"' + (l.download ? ' download="' + l.download + '"' : ' target="_blank" rel="noopener"') + '>' + l.text + '</a>').join('') + '</div>';
             }
-            dlg.querySelector('.note-body').innerHTML = html;
+        ];
+
+        const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const linkHTML = (l, cls) => '<a class="' + cls + (l.primary ? (cls.indexOf('btn') === 0 ? ' btn--solid' : ' card__link--primary') : '') + '" href="' + l.url + '"' + (l.download ? ' download="' + l.download + '"' : ' target="_blank" rel="noopener"') + '>' + esc(l.text) + '</a>';
+        const grid = document.getElementById('workGrid');
+        grid.innerHTML = PROJECTS.map(p =>
+            '<article class="card' + (p.wide ? ' card--wide' : '') + '" id="proj-' + p.id + '">' +
+            '<div class="screen' + (p.light ? ' screen--light' : '') + '"' + (p.id === 'openmug' ? '' : ' aria-hidden="true"') + '>' +
+            '<div class="screen__bar"><i></i><i></i><i></i><span>' + esc(p.bar) + '</span><em></em></div>' +
+            '<div class="screen__body" data-demo="' + p.id + '"></div></div>' +
+            '<div class="card__body"><div class="card__top"><h3 class="card__title">' + esc(p.name) + '</h3><span class="card__tag">' + esc(p.src) + '</span></div>' +
+            '<p class="card__line">' + esc(p.line) + '</p><p class="card__desc">' + esc(p.body[0]) + '</p>' +
+            '<div class="card__links">' + p.links.slice(0, 2).map(l => linkHTML(l, 'card__link')).join('') +
+            '<button class="card__link card__more" data-more="' + p.id + '" aria-haspopup="dialog">More</button></div></div></article>'
+        ).join('');
+
+        /* ===== Project details dialog ===== */
+        const dlg = document.getElementById('note');
+        function openProject(id) {
+            const p = PROJECTS.find(x => x.id === id);
+            if (!p) return;
+            dlg.querySelector('h3').textContent = p.name + ' — ' + p.line;
+            dlg.querySelector('.note-meta').textContent = p.src;
+            dlg.querySelector('.note-body').innerHTML = p.body.map(t => '<p>' + esc(t) + '</p>').join('') +
+                '<div class="note-links">' + p.links.map(l => linkHTML(l, 'btn btn--sm')).join('') + '</div>';
             dlg.showModal();
-            history.replaceState(null, '', '#read-' + id);
         }
+        grid.addEventListener('click', e => { const m = e.target.closest('[data-more]'); if (m) openProject(m.dataset.more); });
         dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('.note-x')) dlg.close(); });
-        dlg.addEventListener('close', () => history.replaceState(null, '', location.pathname));
-        if (location.hash.startsWith('#read-') && READS.find(x => '#read-' + x.id === location.hash && x.body)) { setTimeout(() => openNote(location.hash.slice(6)), 300); }
-        if (location.hash.startsWith('#read-')) { const el = document.querySelector(location.hash); if (el) { el.classList.add('hl'); setTimeout(() => el.classList.remove('hl'), 4000); } }
+
+        /* ===== Live previews: each loop only advances while its card is on screen ===== */
+        const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
+        const io = new IntersectionObserver(es => es.forEach(e => { const el = e.target; el._vis = e.isIntersecting; if (el._vis && el._wake) { el._wake(); el._wake = null; } }), { threshold: .15 });
+        async function wait(el, ms) { await sleep(ms); if (!el._vis) await new Promise(r => el._wake = r); }
+        async function type(node, text, el, speed) { for (let n = 1; n <= text.length; n++) { node.textContent = text.slice(0, n); await wait(el, (speed || 34) + Math.random() * 36); } }
+        const barOf = el => el.parentElement.querySelector('.screen__bar em');
+
+        const GHOST = '  ▄▀▀▀▀▄\n █ o  o █\n █  ▂▂  █\n █      █\n ▀▄▀▄▀▄▀▀';
+        const bubble = m => ' ╭' + '─'.repeat(m.length + 2) + '╮\n │ ' + m + ' │\n ╰─┬' + '─'.repeat(m.length) + '╯\n   │\n';
+        async function ghostsay(el) {
+            const runs = [['hi', 'ghost'], ['ship it', 'party'], ['it works!', 'fire'], ['decrypted', 'matrix']];
+            let k = 0;
+            do {
+                const r = runs[k++ % runs.length];
+                el.innerHTML = '<div><span class="t-acc">$</span> <span class="cmd"></span><span class="caret"></span></div><div class="gs" hidden><span class="gs-b"></span><span class="gs-g"></span></div>';
+                await wait(el, 500);
+                await type(el.querySelector('.cmd'), 'npx ghostsay "' + r[0] + '" --' + r[1], el);
+                await wait(el, 380);
+                el.querySelector('.caret').remove();
+                const gs = el.querySelector('.gs');
+                gs.className = 'gs gs--' + r[1];
+                gs.querySelector('.gs-b').textContent = bubble(r[0]);
+                gs.querySelector('.gs-g').textContent = GHOST;
+                gs.hidden = false;
+                await wait(el, 3400);
+            } while (!RM);
+        }
+
+        async function boop(el) {
+            const ex = [
+                ['find pdfs over 10mb in downloads', 'find ~/Downloads -iname "*.pdf" -size +10M'],
+                ['open my anime folder', 'open ~/Media/Anime'],
+                ["what's using port 3000", 'lsof -i :3000'],
+                ['delete every node_modules in here', 'find . -name node_modules -prune -exec rm -rf {} +', 1]
+            ];
+            let k = 0;
+            do {
+                const x = ex[k++ % ex.length];
+                el.innerHTML = '<div class="t-dim">~/projects</div><div><span class="t-acc">boop ›</span> <span class="q"></span><span class="caret"></span></div><div class="out"></div>';
+                await wait(el, 450);
+                await type(el.querySelector('.q'), x[0], el, 30);
+                await wait(el, 300);
+                el.querySelector('.caret').remove();
+                el.querySelector('.out').innerHTML = '<div class="t-dim">thinking…</div>';
+                await wait(el, 650);
+                el.querySelector('.out').innerHTML = '<div class="bp-cmd' + (x[2] ? ' risky' : '') + '">' + esc(x[1]) + '</div>' + (x[2]
+                    ? '<div class="t-warn">⚠ deletes files. type yes to run ›</div>'
+                    : '<div class="t-dim"><span class="t-key">↵</span> run   <span class="t-key">⇥</span> edit   <span class="t-key">esc</span> cancel</div>');
+                await wait(el, 2800);
+            } while (!RM);
+        }
+
+        async function moka(el) {
+            const seq = [
+                ['→', 'initialize', 'client: cursor'], ['←', 'initialize', 'protocol 2025-06-18', 8],
+                ['→', 'tools/list', ''], ['←', 'tools/list', '6 tools', 12],
+                ['→', 'tools/call', 'search_files {"q":"invoice"}'], ['←', 'result', '12 matches', 84],
+                ['→', 'tools/call', 'read_file {"path":"q3.csv"}'], ['←', 'result', '2.1 KB', 31],
+                ['→', 'tools/call', 'write_file {"path":"summary.md"}'], ['←', 'result', 'ok', 19]
+            ];
+            barOf(el).innerHTML = '<span class="live"></span>live';
+            el.style.whiteSpace = 'normal';
+            el.innerHTML = '<div class="mk-h"><span>time</span><span></span><span>method</span><span>payload</span><span style="text-align:right">ms</span></div><div class="mk-rows"></div>';
+            const rows = el.querySelector('.mk-rows');
+            let k = 0;
+            do {
+                const s = seq[k++ % seq.length], prev = rows.querySelector('.new');
+                if (prev) prev.classList.remove('new');
+                const row = document.createElement('div');
+                row.className = 'mk-row new';
+                row.innerHTML = '<span class="t-dim mk-time">' + new Date().toTimeString().slice(0, 8) + '</span><span class="' + (s[0] === '→' ? 't-acc' : 't-ok') + '">' + s[0] + '</span><span>' + s[1] + '</span><span class="t-dim">' + esc(s[2]) + '</span><span class="mk-ms">' + (s[3] ? s[3] : '') + '</span>';
+                rows.append(row);
+                while (rows.children.length > 8) rows.firstChild.remove();
+                await wait(el, s[0] === '→' ? 420 : 1100);
+            } while (!RM || k < 8);
+        }
+
+        async function park(el) {
+            const rides = [['Comet Coaster', 55], ['River Rapids', 35], ['Haunted Manor', 25], ['Sky Swings', 15], ['Teacups', 10]];
+            el.classList.add('pp');
+            el.innerHTML = rides.map(r => '<div class="pp-row"><span class="pp-name">' + r[0] + '<span class="pp-go">go now</span></span><span class="pp-bar"><b></b></span><span class="pp-min"></span></div>').join('');
+            const rowEls = [...el.children], bar = barOf(el);
+            const color = m => m <= 20 ? '#6FAE57' : m <= 45 ? '#E8893C' : '#D2553F';
+            let tick = 0;
+            do {
+                if (tick) rides.forEach(r => { r[1] = Math.max(5, Math.min(90, r[1] + (Math.floor(Math.random() * 5) - 2) * 5)); });
+                const best = rides.reduce((a, r, n) => r[1] < rides[a][1] ? n : a, 0);
+                rides.forEach((r, n) => {
+                    const row = rowEls[n], fill = row.querySelector('b');
+                    fill.style.width = Math.round(r[1] / 90 * 100) + '%';
+                    fill.style.backgroundColor = color(r[1]);
+                    row.querySelector('.pp-min').textContent = r[1] + ' min';
+                    row.classList.toggle('best', n === best);
+                });
+                for (let s = 0; s < 4; s++) { bar.textContent = s ? 'updated ' + s + 's ago' : 'updated now'; await wait(el, 1000); }
+                tick++;
+            } while (!RM);
+        }
+
+        function mug(el) {
+            const MIN = 120, MAX = 145, C = 80, R = 62;
+            const pt = f => { const a = (135 + 270 * f) * Math.PI / 180; return [C + R * Math.cos(a), C + R * Math.sin(a)]; };
+            const arc = f => { const p0 = pt(0), p1 = pt(f); return 'M' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' A' + R + ' ' + R + ' 0 ' + (f * 270 > 180 ? 1 : 0) + ' 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1); };
+            el.classList.add('mug');
+            el.innerHTML = '<svg viewBox="0 0 160 160" role="slider" tabindex="0" aria-label="Target temperature" aria-valuemin="' + MIN + '" aria-valuemax="' + MAX + '">' +
+                '<path class="mug-track" d="' + arc(1) + '"/><path class="mug-arc"/><circle class="mug-knob" r="9"/>' +
+                '<text class="mug-temp" x="80" y="86"></text><text class="mug-sub" x="80" y="106"></text></svg>' +
+                '<div class="mug-status"><span class="mug-dot"></span><span class="mug-state"></span><span>· 82% battery</span></div>' +
+                '<span class="mug-hint">↻ drag the dial</span>';
+            const svg = el.querySelector('svg'), q = s => el.querySelector(s);
+            let target = 135, now = 124, dragging = false;
+            function draw() {
+                const f = (target - MIN) / (MAX - MIN), k = pt(f);
+                q('.mug-arc').setAttribute('d', arc(f));
+                q('.mug-knob').setAttribute('cx', k[0]); q('.mug-knob').setAttribute('cy', k[1]);
+                q('.mug-temp').textContent = target + '°';
+                q('.mug-sub').textContent = 'now ' + now + '°F';
+                const st = now < target ? 'heating' : now > target ? 'cooling' : 'at temp';
+                q('.mug-state').textContent = st;
+                q('.mug-dot').classList.toggle('ok', st === 'at temp');
+                svg.setAttribute('aria-valuenow', target);
+                svg.setAttribute('aria-valuetext', target + ' degrees Fahrenheit, currently ' + now + ', ' + st);
+            }
+            const set = v => { target = Math.max(MIN, Math.min(MAX, v)); q('.mug-hint').classList.add('gone'); draw(); };
+            function fromPointer(e) {
+                const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 160 - C, y = (e.clientY - r.top) / r.height * 160 - C;
+                let rel = ((Math.atan2(y, x) * 180 / Math.PI) - 135 + 720) % 360;
+                if (rel > 270) rel = rel > 315 ? 0 : 270;
+                set(Math.round(MIN + rel / 270 * (MAX - MIN)));
+            }
+            svg.addEventListener('pointerdown', e => { dragging = true; svg.setPointerCapture(e.pointerId); fromPointer(e); });
+            svg.addEventListener('pointermove', e => { if (dragging) fromPointer(e); });
+            svg.addEventListener('pointerup', () => dragging = false);
+            svg.addEventListener('pointercancel', () => dragging = false);
+            svg.addEventListener('keydown', e => {
+                const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[e.key];
+                if (d) { e.preventDefault(); set(target + d); }
+                else if (e.key === 'Home') { e.preventDefault(); set(MIN); }
+                else if (e.key === 'End') { e.preventDefault(); set(MAX); }
+            });
+            setInterval(() => { if (!el._vis || now === target) return; now += now < target ? 1 : -1; draw(); }, 500);
+            draw();
+        }
+
+        const DEMOS = { ghostsay: ghostsay, boop: boop, moka: moka, 'park-pilot': park, openmug: mug };
+        document.querySelectorAll('[data-demo]').forEach(el => { io.observe(el); DEMOS[el.dataset.demo](el); });
 
         /* ===== Rexy the dino acts out hobbies ===== */
         const P = {
@@ -2222,11 +2436,8 @@
             car: { t: 'out on a long drive.', l: 'Windows down, podcast on.', prop: '<path class="pa" d="M34 258 h232 l-10 32 h-212z"/><path class="pl" d="M60 272h180"/><circle class="pr" cx="80" cy="294" r="17"/><circle class="pr" cx="220" cy="294" r="17"/><circle class="pk" cx="80" cy="294" r="5"/><circle class="pk" cx="220" cy="294" r="5"/>', front: '<circle cx="150" cy="232" r="28" class="pl" style="stroke-width:7"/><path class="pl" d="M150 204v56M122 232h56"/>', fx: '<g class="fz1"><path class="pl" d="M270 210h26"/></g><g class="fz2"><path class="pl" d="M262 232h34"/></g><g class="fz3"><path class="pl" d="M274 254h22"/></g>' },
             cook: { t: 'cooking dinner.', l: 'Two pans, one conversation.', hat: '<path class="pr" d="M110 84c-18-4-20-32 4-34 4-20 32-22 36-4 6-18 34-14 34 6 22 0 24 28 4 32z"/><rect class="pr" x="110" y="78" width="80" height="16" rx="4"/>', prop: '<path class="pa" d="M90 252 h120 v16 c0 16 -14 24 -30 24 h-60 c-16 0 -30 -8 -30 -24z"/><path class="pl" d="M82 252h136M218 260h18M64 260h18"/>', handR: '<path class="pl" d="M198 244 l10 30" style="stroke-width:6"/>', fx: '<g class="fx1"><path class="pl" d="M120 236c-8-10 8-16 0-26"/></g><g class="fx2"><path class="pl" d="M150 236c-8-10 8-16 0-26"/></g><g class="fx3"><path class="pl" d="M180 236c-8-10 8-16 0-26"/></g>' },
             chip: { t: 'soldering something.', l: 'Probably an ESP32. Probably unfinished.', prop: '<rect class="pa" x="96" y="240" width="108" height="46" rx="5"/><rect class="pk" x="132" y="252" width="30" height="22" rx="2"/><path class="pl" d="M104 250h16M104 276h16M180 250h16M180 276h16"/>', handR: '<path class="pl" d="M198 244 l-22 22" style="stroke-width:7"/><circle class="pa" cx="174" cy="268" r="4"/>', fx: '<path class="pa fb1" d="M164 256l4 8 8 4-8 4-4 8-4-8-8-4 8-4z"/><path class="pa fb2" d="M186 262l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/>' },
-            sing: { t: 'singing (badly).', l: 'Mostly in the shower. Occasionally at weddings.', handR: '<path class="pl" d="M198 244 l8 22" style="stroke-width:7"/><circle class="pk" cx="208" cy="272" r="11"/>', fx: '<g class="fx1"><path class="pl" d="M240 110v-26l16-4v24"/><circle class="pk" cx="235" cy="112" r="6"/></g><g class="fx2"><path class="pl" d="M58 120v-22"/><circle class="pk" cx="53" cy="122" r="6"/></g><g class="fx3"><path class="pl" d="M250 170v-20l12-3v18"/><circle class="pk" cx="246" cy="172" r="5"/></g>' },
             game: { t: 'on one more round.', l: 'Playing for the story, not the leaderboard.', prop: '<path class="pa" d="M110 232 h80 c14 0 22 14 22 26 0 10-6 16-14 16-8 0-10-10-18-10 h-52 c-8 0-10 10-18 10-8 0-14-6-14-16 0-12 8-26 22-26z"/><circle class="pk" cx="178" cy="246" r="4"/><circle class="pk" cx="188" cy="254" r="4"/><path class="pl" d="M122 240v14M115 247h14"/>', fx: '<path class="pl fb1" d="M74 80l10 14M64 96l14 4"/><path class="pl fb2" d="M226 80l-10 14M236 96l-14 4"/>' },
-            ski: { t: 'learning to ski.', l: 'Falling a lot. Learning fast.', hat: '<path class="pa" d="M94 102c4-42 108-42 112 0z"/><circle class="pr" cx="150" cy="52" r="10"/><rect class="pr" x="90" y="96" width="120" height="16" rx="7"/>', prop: '<path class="pl" d="M50 300 H250 q16 0 18-14" style="stroke-width:7"/>', handR: '<path class="pl" d="M198 244 l26 58" style="stroke-width:4"/>', handL: '<path class="pl" d="M102 244 l-26 58" style="stroke-width:4"/>', fx: '<circle class="pk fx1" cx="240" cy="60" r="3"/><circle class="pk fx2" cx="60" cy="50" r="3"/><circle class="pk fx3" cx="150" cy="30" r="3"/><circle class="pk fx2" cx="270" cy="140" r="3"/>' },
             linkedin: { t: 'waving hi on LinkedIn.', l: 'Say hello — I reply to real messages.', handL: '<rect class="pa" x="84" y="250" width="40" height="40" rx="8" transform="rotate(-15 104 270)"/><text x="104" y="279" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="24" fill="#3A1A18" transform="rotate(-15 104 270)">in</text>', fx: '<g class="fx1"><path class="pl" d="M236 90c10-4 16 4 12 12"/></g><g class="fx2"><path class="pl" d="M250 110c10-2 14 6 10 12"/></g>' },
-            boat: { t: 'learning to drive a boat.', l: 'Captain, in training.', hat: '<path class="pr" d="M96 98 q54 -48 108 0z"/><rect class="pk" x="92" y="94" width="116" height="11" rx="5"/><circle class="pa" cx="150" cy="80" r="6"/>', front: '<path class="pa" d="M36 250 h228 l-28 46 h-172z"/><path class="pl" d="M58 266h184"/><circle class="pr" cx="98" cy="274" r="6"/><circle class="pr" cx="202" cy="274" r="6"/>', fx: '<path class="pl fx1" d="M10 312 q20-12 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0"/>' }
         };
         const pet = document.getElementById('pet'), q = id => document.getElementById(id);
         const hR = document.createElementNS('http://www.w3.org/2000/svg', 'g'), hL = hR.cloneNode(); pet.querySelector('.arm-r').append(hR); pet.querySelector('.arm-l').append(hL);
@@ -2259,15 +2470,7 @@
         /* ===== Hero bg parallax ===== */
         const shs = [...document.querySelectorAll('.sh')];
         addEventListener('mousemove', e => { if (scrollY > 900) return; const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5; shs.forEach((s, i) => { const k = (i % 3 + 1) * 12; s.style.translate = (x * k) + 'px ' + (y * k) + 'px'; }); });
-        /* ===== Avatar play ===== */
-        const av = document.querySelector('.avatar'), fl2 = av.querySelector('.avatar__float'), disc = av.querySelector('.avatar__disc');
-        const pokes = ["hey!", "that tickles.", "hiyaa! (black belt)", "ok ok, I'm awake.", "again?", "you found the easter egg."]; let pk = 0;
-        av.addEventListener('mousemove', e => { const r = av.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; disc.style.transform = 'perspective(700px) rotateY(' + (x * 18) + 'deg) rotateX(' + (-y * 18) + 'deg)'; });
-        av.addEventListener('mouseleave', () => disc.style.transform = '');
-        av.addEventListener('click', e => {
-            fl2.classList.remove('poke'); void fl2.offsetWidth; fl2.classList.add('poke'); b.textContent = pokes[pk++ % pokes.length];
-            for (let n = 0; n < 8; n++) { const s = document.createElement('i'); s.className = 'burst'; const a = n / 8 * Math.PI * 2; s.style.setProperty('--dx', Math.cos(a) * 110 + 'px'); s.style.setProperty('--dy', Math.sin(a) * 110 + 'px'); const r = av.getBoundingClientRect(); s.style.left = (e.clientX - r.left) + 'px'; s.style.top = (e.clientY - r.top) + 'px'; av.append(s); setTimeout(() => s.remove(), 700); }
-        });
+
 
     </script>
 </body>

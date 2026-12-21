@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Harsh — engineer, NYC</title>
-    <meta name="description" content="Harsh is an engineer in New York. Developer tools, AI agents and small useful apps: Moka, ghostsay, boop, Park Pilot, OpenMug.">
+    <meta name="description" content="Harsh is an engineer in New York. Developer tools, AI agents and small useful apps: Moka, filemag, boop, ghostsay, Park Pilot, OpenMug.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link
         href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap"
@@ -1141,6 +1141,7 @@
         .work-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-auto-flow: dense;
             gap: 24px
         }
 
@@ -1209,7 +1210,7 @@
             font-size: 15px;
             color: var(--ink-2);
             line-height: 1.5;
-            flex: 1;
+            flex: none;
             display: -webkit-box;
             -webkit-line-clamp: 3;
             -webkit-box-orient: vertical;
@@ -1217,14 +1218,15 @@
         }
 
         .card--wide .card__desc {
-            -webkit-line-clamp: 2
+            -webkit-line-clamp: 3
         }
 
         .card__links {
             display: flex;
             flex-wrap: wrap;
             gap: 6px;
-            margin-top: 8px
+            margin-top: auto;
+            padding-top: 8px
         }
 
         .card__link {
@@ -1479,6 +1481,26 @@
                 opacity: 0;
                 transform: translateY(6px)
             }
+        }
+
+        /* filemag */
+        .fm-row {
+            display: grid;
+            grid-template-columns: 64px 50px 96px minmax(0, 1fr);
+            gap: 10px;
+            padding: 3px 8px;
+            border-radius: 5px;
+            white-space: nowrap;
+            animation: rowIn .35s ease-out
+        }
+
+        .fm-row>span {
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .fm-row.hot {
+            background: rgba(255, 146, 130, .14)
         }
 
         /* park pilot */
@@ -1877,6 +1899,10 @@
             .work-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr))
             }
+
+            .card--wide-desktop {
+                grid-column: auto
+            }
         }
 
         @media (max-width:640px) {
@@ -1895,6 +1921,14 @@
 
             .mk-time,
             .mk-h span:first-child {
+                display: none
+            }
+
+            .fm-row {
+                grid-template-columns: 50px 84px minmax(0, 1fr)
+            }
+
+            .fm-row>span:first-child {
                 display: none
             }
         }
@@ -2036,15 +2070,17 @@
                 <div class="ticker__track">
                     <div class="ticker__group">
                         <span>🐶 Moka — see every MCP message</span><span class="ticker__sep">✦</span>
-                        <span>👻 ghostsay — npx ghostsay "hi"</span><span class="ticker__sep">✦</span>
                         <span>🐾 boop — English in, commands out</span><span class="ticker__sep">✦</span>
+                        <span>🔎 filemag — which app touched that file?</span><span class="ticker__sep">✦</span>
+                        <span>👻 ghostsay — npx ghostsay "hi"</span><span class="ticker__sep">✦</span>
                         <span>🎢 Park Pilot — live wait times</span><span class="ticker__sep">✦</span>
                         <span>☕ OpenMug — no more spinner</span><span class="ticker__sep">✦</span>
                     </div>
                     <div class="ticker__group">
                         <span>🐶 Moka — see every MCP message</span><span class="ticker__sep">✦</span>
-                        <span>👻 ghostsay — npx ghostsay "hi"</span><span class="ticker__sep">✦</span>
                         <span>🐾 boop — English in, commands out</span><span class="ticker__sep">✦</span>
+                        <span>🔎 filemag — which app touched that file?</span><span class="ticker__sep">✦</span>
+                        <span>👻 ghostsay — npx ghostsay "hi"</span><span class="ticker__sep">✦</span>
                         <span>🎢 Park Pilot — live wait times</span><span class="ticker__sep">✦</span>
                         <span>☕ OpenMug — no more spinner</span><span class="ticker__sep">✦</span>
                     </div>
@@ -2183,7 +2219,7 @@
         let i = 0; const b = document.getElementById('bubble');
         setInterval(() => { b.classList.add('out'); setTimeout(() => { i = (i + 1) % lines.length; b.textContent = lines[i]; b.classList.remove('out') }, 250) }, 2800);
 
-        /* ===== Work: projects. `wide` = big bento card, `light` = light preview screen ===== */
+        /* ===== Work: projects. `wide` = big bento card ('desktop' = only at 3 columns), `light` = light preview screen ===== */
         const PROJECTS = [
             {
                 id: "moka", name: "Moka", line: "See every MCP message.", src: "npm · mokalabs.dev", wide: true,
@@ -2191,6 +2227,7 @@
                 body: [
                     "Chat with any LLM, plug in any MCP server, agent or skill, and inspect every call. Or put Moka in front of your AI editor — Copilot, Cursor, Claude, Gemini — and watch live what it sends to your MCP servers. One command, zero config, 100% local.",
                     "Write tool tests and run them across several models at once; when they fail, Improve diagnoses why, proposes better tool descriptions, and verifies them on prompts the proposer never saw. Time-travel forks any reply from any step, and breakpoints pause a chat before or after a tool.",
+                    "Point it at an agent you're building — LangGraph, CrewAI, Hermes and others — for a chat UI and a debugger: every reply labelled by node, interrupts as forms, and a run map showing each model step, tool call and how full the context was.",
                     "Studio writes an MCP server in the browser and restarts it on save. Published to npm as @mokalabs/sandbox for the instant local sandbox, and @mokalabs/core for building custom agent runtimes."
                 ],
                 links: [
@@ -2198,6 +2235,32 @@
                     { text: "GitHub ↗", url: "https://github.com/mokahq/moka" },
                     { text: "npm: @mokalabs/sandbox ↗", url: "https://www.npmjs.com/package/@mokalabs/sandbox" },
                     { text: "npm: @mokalabs/core ↗", url: "https://www.npmjs.com/package/@mokalabs/core" }
+                ]
+            },
+            {
+                id: "boop", name: "boop", line: "Say it in English, get the command.", src: "Python · llama.cpp",
+                bar: "~ zsh",
+                body: [
+                    "boop is a tiny LLM that lives in your shell. Type \"find pdfs over 10mb in downloads\" and it shows you the find command — Enter runs it, Tab edits it first, Esc goes back to your prompt.",
+                    "It runs a small open model (Qwen2.5-Coder 1.5B) via llama.cpp on your machine: no account, no API key, nothing leaves your computer. It keeps a small index of your folder names, so \"my anime folder\" resolves to ~/Media/Anime. Works in zsh, bash, fish and PowerShell.",
+                    "Risky commands — deletes, overwrites, force-push, sudo — show a red warning and need you to type yes. Those checks are plain rules, not the model, so they don't get creative."
+                ],
+                links: [
+                    { text: "Docs & demo ↗", url: "https://thebunnyweb.github.io/boop/", primary: true },
+                    { text: "GitHub ↗", url: "https://github.com/thebunnyweb/boop" }
+                ]
+            },
+            {
+                id: "filemag", name: "filemag", line: "See which app touches which file on your Mac.", src: "Rust · Homebrew", wide: true,
+                bar: "filemag · live trace",
+                body: [
+                    "A terminal monitor for file activity: what Claude Code, Cursor, your browser or a stray script reads, writes, renames and deletes, as it happens. It credits the app you'd recognise, not node or zsh, and flags the sensitive files: keys, tokens, keychains, .env.",
+                    "It keeps a week of history you can question: filemag who ~/.ssh shows what opened your keys, and filemag export --copy writes a Markdown report ready to paste into an LLM. CPU and disk use per app sit next to its file events.",
+                    "Written in Rust on Apple's Endpoint Security events, with experimental Linux support. It has no network code, no telemetry and no accounts, so nothing leaves your Mac. Install: brew trust --tap thebunnyweb/tap, then brew install thebunnyweb/tap/filemag."
+                ],
+                links: [
+                    { text: "Site & guide ↗", url: "https://thebunnyweb.github.io/filemag/", primary: true },
+                    { text: "GitHub ↗", url: "https://github.com/thebunnyweb/filemag" }
                 ]
             },
             {
@@ -2214,19 +2277,7 @@
                 ]
             },
             {
-                id: "boop", name: "boop", line: "Say it in English, get the command.", src: "Python · llama.cpp",
-                bar: "~ zsh",
-                body: [
-                    "boop is a tiny LLM that lives in your shell. Type \"find pdfs over 10mb in downloads\" and it shows you the find command — Enter runs it, Tab edits it first, Esc goes back to your prompt.",
-                    "It runs a small open model (Qwen2.5-Coder 1.5B) via llama.cpp on your machine: no account, no API key, nothing leaves your computer. It keeps a small index of your folder names, so \"my anime folder\" resolves to ~/Media/Anime.",
-                    "Risky commands — deletes, overwrites, force-push, sudo — show a red warning and need you to type yes. Those checks are plain rules, not the model, so they don't get creative."
-                ],
-                links: [
-                    { text: "GitHub ↗", url: "https://github.com/thebunnyweb/boop", primary: true }
-                ]
-            },
-            {
-                id: "park-pilot", name: "Park Pilot", line: "Theme-park plans built on live wait times.", src: "Next.js 15 · Vercel", light: true,
+                id: "park-pilot", name: "Park Pilot", line: "Theme-park plans built on live wait times.", src: "Next.js 15 · Vercel", wide: "desktop", light: true,
                 bar: "park pilot · live waits",
                 body: [
                     "An AI touring planner connected to live wait times across ~130 theme parks worldwide.",
@@ -2257,7 +2308,7 @@
         const linkHTML = (l, cls) => '<a class="' + cls + (l.primary ? (cls.indexOf('btn') === 0 ? ' btn--solid' : ' card__link--primary') : '') + '" href="' + l.url + '"' + (l.download ? ' download="' + l.download + '"' : ' target="_blank" rel="noopener"') + '>' + esc(l.text) + '</a>';
         const grid = document.getElementById('workGrid');
         grid.innerHTML = PROJECTS.map(p =>
-            '<article class="card' + (p.wide ? ' card--wide' : '') + '" id="proj-' + p.id + '">' +
+            '<article class="card' + (p.wide ? ' card--wide' : '') + (p.wide === 'desktop' ? ' card--wide-desktop' : '') + '" id="proj-' + p.id + '">' +
             '<div class="screen' + (p.light ? ' screen--light' : '') + '"' + (p.id === 'openmug' ? '' : ' aria-hidden="true"') + '>' +
             '<div class="screen__bar"><i></i><i></i><i></i><span>' + esc(p.bar) + '</span><em></em></div>' +
             '<div class="screen__body" data-demo="' + p.id + '"></div></div>' +
@@ -2354,8 +2405,34 @@
                 row.className = 'mk-row new';
                 row.innerHTML = '<span class="t-dim mk-time">' + new Date().toTimeString().slice(0, 8) + '</span><span class="' + (s[0] === '→' ? 't-acc' : 't-ok') + '">' + s[0] + '</span><span>' + s[1] + '</span><span class="t-dim">' + esc(s[2]) + '</span><span class="mk-ms">' + (s[3] ? s[3] : '') + '</span>';
                 rows.append(row);
-                while (rows.children.length > 8) rows.firstChild.remove();
+                while (rows.children.length > 6) rows.firstChild.remove();
                 await wait(el, s[0] === '→' ? 420 : 1100);
+            } while (!RM || k < 8);
+        }
+
+        async function filemag(el) {
+            const seq = [
+                ['READ', 'Claude Code', '~/projects/weather-app/src/ui/App.tsx'],
+                ['WRITE', 'Claude Code', '~/projects/weather-app/src/ui/App.tsx'],
+                ['READ', 'Chrome', '~/Downloads/invoice.pdf'],
+                ['CREATE', 'Cursor', '~/projects/api/routes/users.ts'],
+                ['READ', 'node', '~/projects/api/.env', 1],
+                ['RENAME', 'Cursor', '~/projects/api/routes/users.ts'],
+                ['DELETE', 'Claude Code', '~/projects/weather-app/dist/old.js'],
+                ['READ', 'python3', '~/.ssh/id_ed25519', 1],
+                ['WRITE', 'Chrome', '~/Downloads/photos.zip']
+            ];
+            const color = { READ: 't-dim', WRITE: 't-acc', CREATE: 't-ok', RENAME: 't-acc', DELETE: 't-warn' };
+            barOf(el).innerHTML = '<span class="live"></span>live';
+            el.style.whiteSpace = 'normal';
+            let k = 0;
+            do {
+                const s = seq[k++ % seq.length], row = document.createElement('div');
+                row.className = 'fm-row' + (s[3] ? ' hot' : '');
+                row.innerHTML = '<span class="t-dim">' + new Date().toTimeString().slice(0, 8) + '</span><span class="' + color[s[0]] + '">' + s[0] + '</span><span>' + s[1] + '</span><span class="' + (s[3] ? 't-warn' : 't-dim') + '">' + (s[3] ? '⚠ ' : '') + s[2] + '</span>';
+                el.append(row);
+                while (el.children.length > 7) el.firstChild.remove();
+                await wait(el, s[3] ? 1500 : 750);
             } while (!RM || k < 8);
         }
 
@@ -2426,7 +2503,7 @@
             draw();
         }
 
-        const DEMOS = { ghostsay: ghostsay, boop: boop, moka: moka, 'park-pilot': park, openmug: mug };
+        const DEMOS = { ghostsay: ghostsay, boop: boop, moka: moka, filemag: filemag, 'park-pilot': park, openmug: mug };
         document.querySelectorAll('[data-demo]').forEach(el => { io.observe(el); DEMOS[el.dataset.demo](el); });
 
         /* ===== Rexy the dino acts out hobbies ===== */

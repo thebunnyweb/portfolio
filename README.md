@@ -27,8 +27,8 @@ python3 -m http.server
 
 Everything lives in `index.html`:
 
-- **Work (project cards)** — edit the `PROJECTS` array in the script. `wide: true` makes the big bento card, `light: true` gives a light preview screen; the first `body` paragraph shows on the card and the rest open under "More".
-- **Live previews** — one function per project (`ghostsay`, `boop`, `moka`, `park`, `mug`) registered in `DEMOS`. They only advance while on screen and render a single static frame under `prefers-reduced-motion`.
+- **Work (project cards)** — edit the `PROJECTS` array in the script. `wide: true` makes the big bento card (`wide: "desktop"` only at three columns), `light: true` gives a light preview screen; the first `body` paragraph shows on the card and the rest open under "More".
+- **Live previews** — one function per project (`moka`, `boop`, `filemag`, `ghostsay`, `park`, `mug`) registered in `DEMOS`. They only advance while on screen and render a single static frame under `prefers-reduced-motion`.
 - **Ticker** — the scrolling strip under the hero is static HTML (`.ticker__group`, duplicated for the seamless loop).
 - **Rexy the dino** — hobby animations are in the `P` object (`guitar`, `karate`, `car`, `cook`, `chip`, `game`). Titles and one-liners are the `t` and `l` fields.
 - **Speech bubble lines** — the `lines` array.

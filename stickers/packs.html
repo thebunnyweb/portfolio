@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sticker packs</title>
+    <style>
+        /* fonts live next to the page so exports work offline (both are SIL Open Font License) */
+        @font-face {
+            font-family: 'Fredoka';
+            font-weight: 300 700;
+            src: url(fonts/fredoka-latin.woff2) format('woff2')
+        }
+
+        @font-face {
+            font-family: 'DM Mono';
+            font-weight: 400;
+            src: url(fonts/dmmono-latin.woff2) format('woff2')
+        }
+
+        :root {
+            --paper: #FBF6EC;
+            --ink: #3A1A18;
+            --ink-2: #6B4A42;
+            --chat: #EFE7DE
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font: 17px/1.5 'Fredoka', system-ui, sans-serif
+        }
+
+        .wrap {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 48px 28px 80px
+        }
+
+        .mono {
+            font: 12px 'DM Mono', monospace;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--ink-2)
+        }
+
+        h1 {
+            font-size: 46px;
+            font-weight: 600;
+            letter-spacing: -.02em;
+            margin: 8px 0 6px
+        }
+
+        .lede {
+            max-width: 660px;
+            color: var(--ink-2);
+            margin: 0 0 32px
+        }
+
+        .pack {
+            border: 2.5px solid var(--ink);
+            border-radius: 22px;
+            background: var(--chat);
+            box-shadow: 5px 5px 0 var(--ink);
+            padding: 22px;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px 18px
+        }
+
+        .pack-title {
+            font-size: 28px;
+            font-weight: 600;
+            margin: 40px 0 14px;
+            display: flex;
+            align-items: baseline;
+            gap: 14px
+        }
+
+        figure {
+            margin: 0;
+            text-align: center
+        }
+
+        .slot {
+            aspect-ratio: 1
+        }
+
+        figure svg {
+            width: 100%;
+            height: auto;
+            display: block
+        }
+
+        figcaption {
+            font: 11px 'DM Mono', monospace;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--ink-2)
+        }
+
+        @media (max-width:800px) {
+            .pack {
+                grid-template-columns: repeat(2, minmax(0, 1fr))
+            }
+        }
+
+        /* frame strip: ?sheet=coding/hi shows every frame of one sticker */
+        .strip {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 6px
+        }
+
+        .strip figure {
+            background: #fff;
+            border-radius: 8px
+        }
+
+        /* solo mode: one sticker, 512 x 512, transparent, for the exporter */
+        body.solo {
+            background: transparent
+        }
+
+        body.solo .wrap {
+            display: none
+        }
+
+        #solo {
+            display: none
+        }
+
+        body.solo #solo {
+            display: block;
+            width: 512px;
+            height: 512px
+        }
+
+        body.solo #solo svg {
+            width: 512px;
+            height: 512px;
+            display: block
+        }
+
+        .stk * {
+            stroke-linecap: round;
+            stroke-linejoin: round
+        }
+
+        .stk .ln {
+            fill: none;
+            stroke: #3A1A18;
+            stroke-width: 4.5
+        }
+
+        .stk .o {
+            stroke: #3A1A18;
+            stroke-width: 4.5
+        }
+
+        .stk .word {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            stroke: #3A1A18;
+            stroke-width: 6;
+            paint-order: stroke;
+            stroke-linejoin: round
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="mono" id="kicker">Sticker packs</div>
+        <h1 id="title">Little scenes.</h1>
+        <p class="lede" id="lede">Four packs, one chubby Harsh: coding, boss mode, everyday English slang and desi Hinglish slang. Every frame is posed, like
+            hand-drawn animation: they pop in, react, run off and leave the punchline behind. Played at 12 frames a
+            second, exported as 512 × 512 animated WebPs for WhatsApp.</p>
+        <div class="pack" id="pack"></div>
+    </div>
+    <div id="solo"></div>
+
+    <script>
+        /* ================= timing helpers ================= */
+        const PI = Math.PI, INK = '#3A1A18';
+        const f = n => +(+n).toFixed(1);
+        const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+        const E = {
+            lin: x => x,
+            out: x => 1 - (1 - x) ** 3,
+            in: x => x ** 3,
+            io: x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2,
+            back: x => { const c = 1.9; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; },
+            el: x => x === 0 || x === 1 ? x : 2 ** (-10 * x) * Math.sin((x * 10 - .75) * (2 * PI) / 3) + 1
+        };
+        /* keyframes: [[time, value, ease?], ...] -> value at t (ease applies to the segment that ends at that key) */
+        function K(t, keys) {
+            if (t <= keys[0][0]) return keys[0][1];
+            for (let i = 1; i < keys.length; i++) {
+                const [t1, v1, e] = keys[i], [t0, v0] = keys[i - 1];
+                if (t <= t1) { const p = (E[e || 'io'])((t - t0) / (t1 - t0 || 1)); return v0 + (v1 - v0) * p; }
+            }
+            return keys[keys.length - 1][1];
+        }
+        /* discrete states: [[time, state], ...] */
+        const S = (t, keys) => { let v = keys[0][1]; for (const [k, s] of keys) if (t >= k) v = s; return v; };
+        const P = (t, a, b, e) => (E[e || 'lin'])(clamp((t - a) / (b - a)));
+        const wave = (t, hz, amp, ph = 0) => amp * Math.sin((t * hz + ph) * 2 * PI);
+        const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+        const blinkAt = (t, times) => times.some(b => t >= b && t < b + .12);
+
+        /* ================= drawing helpers ================= */
+        let uid = 0;
+        const defs = id => '<defs><radialGradient id="bl' + id + '"><stop offset="0" stop-color="#F58D96" stop-opacity=".85"/><stop offset="1" stop-color="#F58D96" stop-opacity="0"/></radialGradient>' +
+            '<linearGradient id="gh' + id + '" x1="0" y1="0" x2="1" y2=".3"><stop offset=".5" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6E0F8"/></linearGradient>' +
+            '<filter id="hd' + id + '" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter></defs>';
+        function scallop(pts, b) {
+            let d = 'M' + pts[0].join(' ');
+            for (let i = 0; i < pts.length - 1; i++) {
+                const [x1, y1] = pts[i], [x2, y2] = pts[i + 1], dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy);
+                d += ' Q' + f((x1 + x2) / 2 + dy / l * b) + ' ' + f((y1 + y2) / 2 - dx / l * b) + ' ' + x2 + ' ' + y2;
+            }
+            return d;
+        }
+        const starPath = (x, y, r, k = .45, n = 5, rot = 0) => { const p = []; for (let i = 0; i < n * 2; i++) { const a = -PI / 2 + rot + i * PI / n, q = i % 2 ? r * k : r; p.push(f(x + q * Math.cos(a)) + ' ' + f(y + q * Math.sin(a))); } return 'M' + p.join(' L') + 'Z'; };
+        const star = (x, y, r, col, sc = 1) => sc <= 0.01 ? '' : '<path fill="' + col + '" stroke="' + INK + '" stroke-width="3.5" d="' + starPath(x, y, r * sc) + '"/>';
+        const twinkle = (x, y, r, sc) => sc <= 0.01 ? '' : '<path fill="#FFE27A" stroke="' + INK + '" stroke-width="3" d="' + starPath(x, y, r * sc, .22, 4) + '"/>';
+        const heartPath = (x, y, s) => 'M' + x + ' ' + f(y + s) + ' C' + f(x - s * 2.2) + ' ' + f(y - s * .3) + ' ' + f(x - s) + ' ' + f(y - s * 1.8) + ' ' + x + ' ' + f(y - s * .6) + ' C' + f(x + s) + ' ' + f(y - s * 1.8) + ' ' + f(x + s * 2.2) + ' ' + f(y - s * .3) + ' ' + x + ' ' + f(y + s) + 'Z';
+        const heart = (x, y, s, op = 1) => s <= .5 ? '' : '<path opacity="' + f(op) + '" fill="#F2647A" stroke="' + INK + '" stroke-width="3.5" d="' + heartPath(x, y, s) + '"/>';
+        const drop = (x, y, s = 1, op = 1) => '<path opacity="' + f(op) + '" fill="#8FD0F5" stroke="' + INK + '" stroke-width="3.5" d="M' + f(x) + ' ' + f(y - 14 * s) + ' q' + f(11 * s) + ' ' + f(16 * s) + ' 0 ' + f(24 * s) + ' q' + f(-11 * s) + ' ' + f(-8 * s) + ' 0 ' + f(-24 * s) + 'Z"/>';
+        const puff = (x, y, r, op, col = '#fff') => r <= 1 ? '' : '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r) + '" fill="' + col + '" stroke="' + INK + '" stroke-width="3.5" opacity="' + f(op) + '"/>';
+        const lines = (x, y, r1, r2, n, rot = 0, op = 1) => { let d = ''; for (let i = 0; i < n; i++) { const a = rot + i * 2 * PI / n; d += 'M' + f(x + r1 * Math.cos(a)) + ' ' + f(y + r1 * Math.sin(a)) + ' L' + f(x + r2 * Math.cos(a)) + ' ' + f(y + r2 * Math.sin(a)) + ' '; } return '<path d="' + d + '" stroke="' + INK + '" stroke-width="5" stroke-linecap="round" opacity="' + f(op) + '"/>'; };
+
+        /* text: letters land one by one (t0 = start, cps = letters per second) */
+        function typeText(t, t0, text, x, y, col, size, o = {}) {
+            if (t < t0) return '';
+            const n = text.length, cps = o.cps || 14;
+            let prev = 0;
+            const spans = [...text].map((c, i) => {
+                const ti = t0 + i / cps, p = clamp((t - ti) / .14);
+                if (t < ti) { const d = -prev; prev = 0; return '<tspan dy="' + f(d) + '" fill-opacity="0" stroke-opacity="0">' + c + '</tspan>'; }
+                let dy = -(1 - E.back(p)) * 26;
+                if (o.wave) dy += wave(t, 1.5, 6, i * .12);
+                if (o.drop) dy += K(t, [[o.drop + i * .06, 0], [o.drop + i * .06 + .3, 1, 'in']]) * (60 + rnd(i) * 40);
+                const d = dy - prev; prev = dy;
+                return '<tspan dy="' + f(d) + '">' + c + '</tspan>';
+            }).join('');
+            return '<text class="word" x="' + x + '" y="' + y + '" text-anchor="middle" fill="' + col + '" font-size="' + size + '"' + (o.rot ? ' transform="rotate(' + o.rot + ' ' + x + ' ' + y + ')"' : '') + (o.op !== undefined ? ' opacity="' + f(o.op) + '"' : '') + '>' + spans + '</text>';
+        }
+        /* text that slams in from big to normal, with impact lines */
+        function stamp(t, t0, text, x, y, col, size, rot = -6) {
+            if (t < t0) return '';
+            const p = clamp((t - t0) / .2), sc = K(t, [[t0, 2.4], [t0 + .2, .92, 'in'], [t0 + .32, 1.05], [t0 + .44, 1]]);
+            const imp = t - t0 < .4 ? lines(x, y - size / 3, size * 1.3, size * 1.8, 10, .2, 1 - (t - t0) / .4) : '';
+            return imp + '<text class="word" x="' + x + '" y="' + y + '" text-anchor="middle" fill="' + col + '" font-size="' + size + '" opacity="' + f(p) + '" transform="translate(' + x + ' ' + f(y - size / 3) + ') rotate(' + rot + ') scale(' + f(sc) + ') translate(' + -x + ' ' + f(-(y - size / 3)) + ')">' + text + '</text>';
+        }
+
+        /* ================= Chibi Harsh rig ================= */
+        const SKIN = '#F8D5B8', SKIN_SH = '#EDBB98', HAIR = '#4A2A22', HAIR_HI = '#6E4334', BEARD = '#5A3328', SHIRT = '#5E8FD0', SHIRT_SH = '#4B78B6', PANTS = '#566179', SHOE = '#6B3F33';
+        const HAIR_OUT = (() => { const p = []; for (let a = 168; a <= 372; a += 17) { const r = a * PI / 180; p.push([f(256 + 142 * Math.cos(r)), f(204 + 126 * Math.sin(r))]); } return p; })();
+        const HAIR_D = scallop(HAIR_OUT, 15) + ' ' + scallop([HAIR_OUT[HAIR_OUT.length - 1], [372, 214], [354, 178], [322, 172], [292, 160], [262, 172], [232, 160], [200, 174], [168, 180], [146, 210], HAIR_OUT[0]], 11).replace(/^M[^Q]+/, '') + 'Z';
+        const HAIR_BACK = (() => { const p = []; for (let a = 150; a <= 390; a += 16) { const r = a * PI / 180; p.push([f(256 + 140 * Math.cos(r)), f(214 + 128 * Math.sin(r))]); } p.push([340, 318], [256, 334], [172, 318], p[0]); return scallop(p, 13) + 'Z'; })();
+        const HEAD_D = 'M256 102 C340 102 384 152 384 218 C384 286 332 326 256 326 C180 326 128 286 128 218 C128 152 172 102 256 102Z';
+        const BEARD_D = 'M134 228 C136 300 186 346 256 346 C326 346 376 300 378 228 C368 262 352 290 326 304 C306 314 288 318 256 318 C224 318 206 314 186 304 C160 290 144 262 134 228Z';
+        const SHIRT_D = 'M204 318 C190 344 184 392 188 436 Q256 450 324 436 C328 392 322 344 308 318Z';
+        const SH = { L: [212, 352], R: [300, 352] };
+        /* arms folded across the chest: draw as `mid`, and pass armL/armR: FOLD so the upper arms hang at the sides */
+        const FOLD = [6, { hand: 'none', len: 50 }];
+        const crossArms = (fit = 'tee', dy = 0) => {
+            const F = FITS[fit] || FITS.tee, c = F.long ? F.shirt : SKIN, cs = F.long ? (F.cuff || F.sh) : SKIN_SH;
+            const bar = (x1, x2, y, fill) => '<rect x="' + x1 + '" y="' + (y - 15) + '" width="' + (x2 - x1) + '" height="30" rx="15" fill="' + fill + '" class="o"/>';
+            return '<g transform="translate(0 ' + dy + ')">' +
+                bar(196, 304, 396, c) + '<ellipse cx="300" cy="388" rx="15" ry="13" fill="' + SKIN + '" class="o"/>' +
+                bar(208, 316, 380, c) + (F.long ? '<rect x="222" y="366" width="12" height="28" rx="5" fill="' + cs + '" class="o" style="stroke-width:3"/>' : '') +
+                '<ellipse cx="210" cy="373" rx="15" ry="13" fill="' + SKIN + '" class="o"/><path d="M204 366 q8 -2 12 6" fill="none" stroke="' + INK + '" stroke-width="2.5" stroke-linecap="round"/></g>';
+        };
+
+        /* hands are drawn in the arm's own frame: the arm hangs down (+y), so fingers point along +y */
+        function handArt(type, x, y, s) {
+            const sk = 'fill="' + SKIN + '" class="o"', st = 'style="stroke-width:3.5"';
+            const fist = '<circle cx="' + x + '" cy="' + y + '" r="19" ' + sk + '/><path class="ln" ' + st + ' d="M' + (x - 11) + ' ' + (y + 7) + ' q3.7 5 7.4 0 q3.7 5 7.4 0 q3.7 5 7.4 0"/>';
+            const finger = (dx, ang, len = 24, w = 11) => '<rect x="' + (x + dx - w / 2) + '" y="' + (y + 4) + '" width="' + w + '" height="' + len + '" rx="' + w / 2 + '" ' + sk + ' style="stroke-width:3.5" transform="rotate(' + ang + ' ' + (x + dx) + ' ' + (y + 6) + ')"/>';
+            switch (type) {
+                case 'none': return '';
+                case 'fist': return fist;
+                case 'open': return finger(-12, 22, 20) + finger(-4, 7, 23) + finger(5, -7, 23) + finger(13, -22, 19) + finger(-s * 16, s * 64, 18, 12) + '<circle cx="' + x + '" cy="' + y + '" r="18" ' + sk + '/>';
+                /* the gesture hands are drawn upright in the world (arm() counter-rotates them), emoji style, so a lone digit never reads as a rude finger */
+                case 'thumb': case 'point': case 'horns': case 'peace': return gestureArt(type, x, y, -s);
+                case 'pinch': return '<circle cx="' + x + '" cy="' + (y + 2) + '" r="18" ' + sk + '/><path class="ln" style="stroke-width:3" d="M' + (x - 8) + ' ' + (y + 12) + ' q8 8 16 0"/><circle cx="' + x + '" cy="' + (y + 19) + '" r="5" ' + sk + ' style="stroke-width:3"/>';
+                case 'flat': return '<rect x="' + (x - 7 - s * 20) + '" y="' + (y - 4) + '" width="14" height="26" rx="7" ' + sk + ' ' + st + ' transform="rotate(' + (s * 30) + ' ' + (x - s * 20) + ' ' + (y - 2) + ')"/>' +
+                    '<rect x="' + (x - 21) + '" y="' + (y - 14) + '" width="42" height="48" rx="17" ' + sk + '/><path class="ln" style="stroke-width:3" d="M' + (x - 10) + ' ' + (y + 34) + ' v-12 M' + x + ' ' + (y + 34) + ' v-13 M' + (x + 10) + ' ' + (y + 34) + ' v-12"/>';
+                default: return '<circle cx="' + x + '" cy="' + y + '" r="18" ' + sk + '/>';
+            }
+        }
+        /* emoji-style gesture hands, upright; d = the side facing away from the body (+1 right, -1 left) */
+        function gestureArt(type, x, y, d) {
+            const sk = 'fill="' + SKIN + '" class="o" style="stroke-width:3.5"';
+            const R = (rx, ry, w, h, r, rot = 0) => '<rect x="' + f(x + rx) + '" y="' + f(y + ry) + '" width="' + w + '" height="' + h + '" rx="' + r + '" ' + sk + (rot ? ' transform="rotate(' + rot + ' ' + f(x + rx + w / 2) + ' ' + f(y + ry + h) + ')"' : '') + '/>';
+            const curls = (n, x0) => Array.from({ length: n }, (_, i) => '<path class="ln" style="stroke-width:3" d="M' + f(x + x0) + ' ' + f(y - 8 + i * 9) + ' h' + f(d * 14) + '"/>').join('');
+            const fistBody = '<rect x="' + f(x - 20) + '" y="' + f(y - 16) + '" width="40" height="38" rx="15" ' + sk + '/>';
+            switch (type) {
+                case 'thumb': /* 👍 thumb up on the outer edge, four finger curls across the front */
+                    return R(d > 0 ? 2 : -18, -40, 16, 30, 8, d * 8) + fistBody + curls(4, -d * 14);
+                case 'point': /* 👉 index finger straight out sideways, thumb resting on top */
+                    return R(d > 0 ? 12 : -46, -12, 34, 14, 7) + fistBody + R(d > 0 ? -4 : -18, -22, 22, 12, 6) + curls(3, -d * 14).replace(/M([\d.]+) ([\d.]+)/g, (m, a, b) => 'M' + a + ' ' + f(+b + 9));
+                case 'peace': /* ✌ two fingers in a V, thumb across the front */
+                    return R(-12, -44, 12, 32, 6, -12) + R(1, -44, 12, 32, 6, 12) + fistBody + '<path class="ln" style="stroke-width:3" d="M' + f(x - 12) + ' ' + f(y + 4) + ' q12 6 22 -4"/>';
+                case 'horns': /* 🤘 index and pinky up at the edges, thumb across the middle */
+                    return R(-20, -42, 12, 32, 6, -10) + R(8, -42, 12, 32, 6, 10) + fistBody + '<path class="ln" style="stroke-width:3" d="M' + f(x - 10) + ' ' + f(y - 4) + ' h20"/>';
+            }
+        }
+        /*
+          arm opts: len, hand ('mitt'|'fist'|'open'|'thumb'|'point'|'horns'|'peace'|'pinch'|'flat'|'none'), hold (art at the hand, kept upright, drawn under the fingers),
+          holdRot, holdDy, over (art over the hand), front, plus the outfit's sleeve colours (set by harsh())
+        */
+        /*
+          two-segment arm with an elbow. a = upper-arm angle from hanging down (+ = outward), o.bend = forearm angle relative to it.
+          With no bend given, a raised arm (a > 100) folds into a natural L: elbow out, forearm up beside the head.
+        */
+        function arm(side, a, o = {}) {
+            const [x, y] = SH[side], len = o.len || 84, s = side === 'L' ? 1 : -1;
+            let bend = o.bend;
+            if (bend === undefined) { if (a > 100) { const upper = 40 + (a - 100) * .5, fore = Math.min(185, a + 20); bend = fore - upper; a = upper; } else bend = 0; }
+            const L1 = len * .5, ey = y + L1, hy = ey + (len - L1) - 4, tot = a + bend;
+            const type = o.hand || (o.thumb ? 'thumb' : o.open ? 'open' : o.hold ? 'fist' : 'mitt');
+            const up = g => '<g transform="translate(' + x + ' ' + f(hy + (o.holdDy || 0)) + ') rotate(' + f(-tot * s + (o.holdRot || 0)) + ')">' + g + '</g>';
+            const sl = o.sleeve || FITS.tee.shirt, short = Math.min(L1 + 6, Math.max(40, len * .5));
+            const skinR = (y0, h) => '<rect x="' + (x - 16) + '" y="' + f(y0) + '" width="32" height="' + f(h) + '" rx="16" fill="' + SKIN + '" class="o"/>';
+            const sleeveR = (y0, h) => '<rect x="' + (x - 20) + '" y="' + f(y0) + '" width="40" height="' + f(h) + '" rx="19" fill="' + sl + '" class="o"/>';
+            const cuff = o.long ? '<rect x="' + (x - 19) + '" y="' + f(hy - 34) + '" width="38" height="14" rx="6" fill="' + (o.cuff || '#fff') + '" class="o" style="stroke-width:3.5"/>' : '';
+            const stripe = o.stripe ? '<path d="M' + (x + 9) + ' ' + (y - 10) + ' V' + f(y - 18 + (o.long ? L1 + 18 : short) - 6) + '" stroke="' + o.stripe + '" stroke-width="7"/>' : '';
+            const gesture = ['thumb', 'point', 'horns', 'peace'].includes(type);
+            const hand = gesture ? '<g transform="rotate(' + f(-tot * s) + ' ' + x + ' ' + hy + ')">' + handArt(type, x, hy, s) + '</g>' : handArt(type, x, hy, s);
+            const fore = '<g transform="rotate(' + f(bend * s) + ' ' + x + ' ' + f(ey) + ')">' + skinR(ey - 16, hy - ey + 20) + (o.long ? sleeveR(ey - 18, hy - ey - 14) + cuff : '') +
+                (o.hold ? up(o.hold) : '') + hand + (o.over ? up(o.over) : '') + '</g>';
+            const joint = '<circle cx="' + x + '" cy="' + f(ey) + '" r="13" fill="' + (o.long ? sl : SKIN) + '"/>';
+            return '<g transform="rotate(' + f(a * s) + ' ' + x + ' ' + y + ')">' + skinR(y - 14, L1 + 30) + sleeveR(y - 18, o.long ? L1 + 18 : short) + stripe + joint + fore +
+                (o.long ? '' : '') + '</g>';
+        }
+        function leg(side, a = 0, lift = 0, pants = PANTS, shoe = SHOE) {
+            const hx = side === 'L' ? 230 : 282, hy = 424, r = a * PI / 180, len = 36;
+            const fx = f(hx - Math.sin(r) * len), fy = f(hy + Math.cos(r) * len - lift);
+            const d = 'M' + hx + ' ' + hy + ' L' + fx + ' ' + fy;
+            return '<path d="' + d + '" stroke="' + INK + '" stroke-width="40" stroke-linecap="round"/><path d="' + d + '" stroke="' + pants + '" stroke-width="31" stroke-linecap="round"/>' +
+                '<ellipse cx="' + f(+fx + (side === 'L' ? -4 : 4)) + '" cy="' + f(+fy + 12) + '" rx="27" ry="13" fill="' + shoe + '" class="o" transform="rotate(' + f(a * .6) + ' ' + fx + ' ' + fy + ')"/>' +
+                '<path d="M' + f(+fx + (side === 'L' ? -22 : -6)) + ' ' + f(+fy + 8) + ' q12 -6 26 -2" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".35"/>';
+        }
+        /* outfits: each pack dresses Harsh differently (no pink) */
+        const FITS = {
+            tee: { shirt: '#5E8FD0', sh: '#4B78B6', neck: '#DCE8F7' },
+            hoodie: { shirt: '#3D4160', sh: '#2F3250', neck: '#2A2C44', long: true, cuff: '#2F3250', over: () => '<path d="M214 322 Q256 352 298 322" fill="none" stroke="#2A2C44" stroke-width="12"/><path d="M240 336 v34 M272 336 v34" stroke="#E8E8F0" stroke-width="4" stroke-linecap="round"/><circle cx="240" cy="372" r="4" fill="#E8E8F0"/><circle cx="272" cy="372" r="4" fill="#E8E8F0"/>' +
+                '<path d="M226 400 h60 v20 h-60Z" fill="#2F3250"/><path d="M238 392 h12 m-6 -6 v12" stroke="#7FE0F0" stroke-width="4" stroke-linecap="round"/><circle cx="270" cy="389" r="3.5" fill="#F2647A"/><circle cx="278" cy="395" r="3.5" fill="#7DD181"/>' },
+            chef: { shirt: '#FFFFFF', sh: '#E6E1DA', neck: '#E8893C', long: true, cuff: '#EFEAE4', over: () => '<path d="M236 320 L256 344 L276 320Z" fill="#E8893C" class="o" style="stroke-width:3.5"/><path d="M248 338 l-10 22 l12 -6 M264 338 l10 22 l-12 -6" fill="#E8893C" class="o" style="stroke-width:3"/>' +
+                [372, 398, 424].map(yy => '<circle cx="236" cy="' + yy + '" r="4.5" fill="#D9CFC6" class="o" style="stroke-width:2.5"/><circle cx="276" cy="' + yy + '" r="4.5" fill="#D9CFC6" class="o" style="stroke-width:2.5"/>').join('') + '<path d="M256 350 V438" stroke="#E6E1DA" stroke-width="3"/>' },
+            gi: { shirt: '#FBFAF6', sh: '#E7E3DA', neck: '#F3EFE6', pants: '#FBFAF6', shoe: SKIN, belt: 1, long: true, cuff: '#ECE7DD', over: () => '<path d="M224 320 L270 396 M288 320 L244 380" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/><path d="M224 320 L270 396 L288 322" fill="#F1EDE4" opacity=".6"/>' +
+                '<rect x="186" y="396" width="140" height="20" rx="6" fill="#2B2B33" class="o" style="stroke-width:3.5"/><path d="M254 404 l-16 34 l12 2 l8 -28 l8 28 l12 -2 l-16 -34Z" fill="#2B2B33" class="o" style="stroke-width:3"/><rect x="246" y="398" width="18" height="16" rx="4" fill="#2B2B33" class="o" style="stroke-width:3"/><path d="M196 406 h20" stroke="#C9A227" stroke-width="3"/>' },
+            racer: { shirt: '#E8504A', sh: '#C93F3A', neck: '#2B2B33', stripe: '#fff', over: () => '<path d="M256 324 V438" stroke="#2B2B33" stroke-width="5"/><path d="M256 330 v8" stroke="#C9CDD4" stroke-width="7" stroke-linecap="round"/>' +
+                '<path d="M214 360 h26 M214 372 h26" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="284" cy="376" r="11" fill="#FFD23F" class="o" style="stroke-width:3"/><path d="M279 376 l4 4 l7 -8" stroke="' + INK + '" stroke-width="3" fill="none" stroke-linecap="round"/>' },
+            tech: { shirt: '#2F6E6A', sh: '#245955', neck: '#BFE3DE', over: () => '<rect x="240" y="368" width="32" height="32" rx="4" fill="#1E4A46" class="o" style="stroke-width:3"/><rect x="249" y="377" width="14" height="14" fill="#7DD181"/>' +
+                [376, 384, 392].map(yy => '<path d="M234 ' + yy + ' h6 M272 ' + yy + ' h6" stroke="#BFE3DE" stroke-width="3" stroke-linecap="round"/>').join('') + '<path d="M300 336 v22" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/><path d="M296 336 h8" stroke="#E8504A" stroke-width="5" stroke-linecap="round"/>' },
+            band: { shirt: '#2B2B36', sh: '#1F1F28', neck: '#3A3A48', over: () => '<path d="M262 352 l-22 36 h16 l-8 30 l28 -42 h-16 l10 -24Z" fill="#FFD23F" class="o" style="stroke-width:3"/>' },
+            suit: { shirt: '#2E3A5C', sh: '#232D49', neck: '#FFFFFF', pants: '#2E3A5C', shoe: '#2B2222', long: true, cuff: '#FFFFFF', over: () => '<path d="M232 318 L256 352 L280 318 L272 316 L256 336 L240 316Z" fill="#fff" class="o" style="stroke-width:3.5"/>' +
+                '<path d="M250 336 h12 l4 8 l-6 62 l-4 8 l-4 -8 l-6 -62Z" fill="#D8433F" class="o" style="stroke-width:3"/><path d="M250 336 h12 l-2 9 h-8Z" fill="#B83532"/>' +
+                '<path d="M228 318 L246 380 L256 352 Z M284 318 L266 380 L256 352Z" fill="#26304E" class="o" style="stroke-width:3.5"/><circle cx="256" cy="416" r="4" fill="#C9A227" class="o" style="stroke-width:2"/><path d="M294 368 l10 -2 l2 8 l-12 2Z" fill="#fff"/>' }
+        };
+        function eye(type, [x, y], side, lx = 0, ly = 0) {
+            const rx = 13, ry = 16;
+            const arc = up => '<path class="ln" style="stroke-width:5" d="M' + (x - 13) + ' ' + (y + (up ? 4 : -3)) + ' Q' + x + ' ' + (y + (up ? -12 : 10)) + ' ' + (x + 13) + ' ' + (y + (up ? 4 : -3)) + '"/>';
+            switch (type) {
+                case 'happy': return arc(1);
+                case 'sleepy': return arc(0);
+                case 'closed': return '<path class="ln" style="stroke-width:5" d="M' + (x - 13) + ' ' + y + ' H' + (x + 13) + '"/>';
+                case 'xd': { const s = side === 'L' ? 1 : -1; return '<path class="ln" style="stroke-width:5" d="M' + (x - 12 * s) + ' ' + (y - 11) + ' L' + (x + 10 * s) + ' ' + y + ' L' + (x - 12 * s) + ' ' + (y + 11) + '"/>'; }
+                case 'shock': return '<circle cx="' + x + '" cy="' + y + '" r="17" fill="#fff" class="o"/><circle cx="' + f(x + lx * .5) + '" cy="' + f(y + ly * .5) + '" r="5.5" fill="' + INK + '"/>';
+                case 'star': return '<path fill="#FFD23F" stroke="' + INK + '" stroke-width="3.5" d="' + starPath(x, y, 19, .48) + '"/>';
+                case 'cry': return arc(0).replace('y + (up', '') + '<path d="M' + (x - 9) + ' ' + (y + 4) + ' C' + (x - 13) + ' ' + (y + 46) + ' ' + (x + 13) + ' ' + (y + 46) + ' ' + (x + 9) + ' ' + (y + 4) + 'Z" fill="#8FD0F5" stroke="' + INK + '" stroke-width="3"/>';
+                case 'smug': return '<clipPath id="sm' + uid + side + '"><rect x="' + (x - 20) + '" y="' + (y - 3) + '" width="40" height="30"/></clipPath><ellipse clip-path="url(#sm' + uid + side + ')" fill="' + INK + '" cx="' + f(x + lx) + '" cy="' + f(y + ly) + '" rx="' + rx + '" ry="' + ry + '"/><path class="ln" style="stroke-width:5" d="M' + (x - 15) + ' ' + (y - 3) + ' H' + (x + 15) + '"/>';
+                case 'big': return '<ellipse fill="' + INK + '" cx="' + f(x + lx) + '" cy="' + f(y + ly) + '" rx="16" ry="20"/><circle fill="#fff" cx="' + f(x + lx + 5) + '" cy="' + f(y + ly - 7) + '" r="7"/><circle fill="#fff" cx="' + f(x + lx - 5) + '" cy="' + f(y + ly + 8) + '" r="3"/><circle fill="#fff" cx="' + f(x + lx + 7) + '" cy="' + f(y + ly + 5) + '" r="2"/>';
+                default: return '<ellipse fill="' + INK + '" cx="' + f(x + lx) + '" cy="' + f(y + ly) + '" rx="' + rx + '" ry="' + ry + '"/><circle fill="#fff" cx="' + f(x + lx + 4.5) + '" cy="' + f(y + ly - 6) + '" r="5.2"/><circle fill="#fff" cx="' + f(x + lx - 4) + '" cy="' + f(y + ly + 6.5) + '" r="2.3"/>';
+            }
+        }
+        function brows(type, dy = 0) {
+            const b = (x1, y1, x2, y2) => '<path d="M' + x1 + ' ' + f(y1 + dy) + ' Q' + (x1 + x2) / 2 + ' ' + f(Math.min(y1, y2) - 4 + dy) + ' ' + x2 + ' ' + f(y2 + dy) + '" fill="none" stroke="' + HAIR + '" stroke-width="8.5" stroke-linecap="round"/>';
+            switch (type) {
+                case 'worried': return b(192, 202, 222, 192) + b(290, 192, 320, 202);
+                case 'focus': return b(192, 194, 224, 206) + b(288, 206, 320, 194);
+                case 'up': return b(192, 188, 224, 186) + b(288, 186, 320, 188);
+                case 'angry': return b(190, 190, 226, 212) + b(286, 212, 322, 190);
+                case 'raise': return b(192, 186, 224, 180) + b(288, 206, 320, 204);
+                case 'flat': return '<path d="M192 204 H224 M288 204 H320" stroke="' + HAIR + '" stroke-width="9" stroke-linecap="round"/>';
+                case 'none': return '';
+                default: return b(192, 204, 224, 200) + b(288, 200, 320, 204);
+            }
+        }
+        function mouth(type) {
+            const tongue = y => '<path d="M244 ' + y + ' Q256 ' + (y - 10) + ' 268 ' + y + ' Q256 ' + (y + 8) + ' 244 ' + y + 'Z" fill="#F27C86"/>';
+            switch (type) {
+                case 'open': return '<path d="M238 290 Q256 293 274 290 Q272 312 256 313 Q240 312 238 290Z" fill="#8A2F2B" class="o" style="stroke-width:4"/>' + tongue(305);
+                case 'grin': return '<path d="M230 288 Q256 294 282 288 Q278 316 256 318 Q234 316 230 288Z" fill="#8A2F2B" class="o" style="stroke-width:4"/><path d="M236 291 Q256 296 276 291 L274 299 Q256 302 238 299Z" fill="#fff"/>' + tongue(311);
+                case 'laugh': return '<path d="M224 286 Q256 293 288 286 Q284 328 256 330 Q228 328 224 286Z" fill="#8A2F2B" class="o" style="stroke-width:4"/>' + tongue(320);
+                case 'scream': return '<ellipse cx="256" cy="306" rx="22" ry="26" fill="#8A2F2B" class="o" style="stroke-width:4"/>' + tongue(322);
+                case 'wail': return '<path d="M234 314 Q256 280 278 314 Q256 322 234 314Z" fill="#8A2F2B" class="o" style="stroke-width:4"/>';
+                case 'o': return '<ellipse cx="256" cy="302" rx="10" ry="12" fill="#8A2F2B" class="o" style="stroke-width:4"/>';
+                case 'smirk': return '<path class="ln" style="stroke-width:4.5" d="M240 298 Q258 306 274 292"/>';
+                case 'flat': return '<path class="ln" style="stroke-width:4.5" d="M244 300 H268"/>';
+                case 'wobble': return '<path class="ln" style="stroke-width:4" d="M234 302 q5.5 -6 11 0 q5.5 6 11 0 q5.5 -6 11 0 q5.5 6 11 0"/>';
+                case 'sniff': return '<path class="ln" style="stroke-width:4.5" d="M248 300 Q256 296 264 300"/>';
+                case 'frown': return '<path class="ln" style="stroke-width:4.5" d="M240 304 Q256 292 272 304"/>';
+                case 'teeth': return '<rect x="230" y="290" width="52" height="22" rx="9" fill="#fff" class="o" style="stroke-width:4"/><path d="M230 301 H282 M243 290 v22 M256 290 v22 M269 290 v22" stroke="' + INK + '" stroke-width="2.5"/>';
+                case 'side': return '<path class="ln" style="stroke-width:4.5" d="M250 302 Q262 300 274 294"/>';
+                case 'none': return '';
+                default: return '<path class="ln" style="stroke-width:4.5" d="M240 294 Q256 308 272 294"/>';
+            }
+        }
+        /* headwear, drawn over the hair */
+        function hatArt(h, t = 0) {
+            if (!h) return '';
+            const k = typeof h === 'string' ? { type: h } : h;
+            switch (k.type) {
+                case 'chef': return '<g transform="translate(' + f(256 + (k.dx || 0)) + ' ' + f(104 + (k.dy || 0)) + ') rotate(' + f(k.rot || 0) + ') scale(1.05 ' + f(1.05 * (k.sq || 1)) + ')">' +
+                    '<path d="M-58 0 C-96 -4 -100 -60 -62 -68 C-62 -108 -14 -118 2 -90 C20 -118 72 -106 68 -66 C104 -60 98 -4 58 0Z" fill="' + (k.burnt ? '#6E625C' : '#fff') + '" class="o"/>' + (k.burnt ? '<path d="M-50 -20 q10 -30 30 -10 q14 -30 34 -6 q16 -24 30 4" stroke="#3A2C28" stroke-width="5" fill="none" stroke-linecap="round"/>' : '') + '<path d="M-40 -60 C-36 -44 -30 -30 -28 -10 M30 -78 C32 -58 28 -34 24 -12" fill="none" stroke="#E4DDD6" stroke-width="4" stroke-linecap="round"/>' +
+                    '<path d="M-62 -14 Q0 -24 62 -14 L60 18 Q0 10 -60 18Z" fill="#fff" class="o"/><path d="M-30 -18 v32 M0 -20 v32 M30 -18 v32" stroke="#E4DDD6" stroke-width="3"/></g>';
+                case 'cap': return '<path d="M136 150 C132 70 380 70 376 150 Q256 128 136 150Z" fill="' + (k.col || '#E8504A') + '" class="o"/><path d="M256 82 V136" stroke="' + INK + '" stroke-width="3" opacity=".4"/><circle cx="256" cy="80" r="7" fill="' + (k.col || '#E8504A') + '" class="o" style="stroke-width:3"/>' +
+                    '<path d="M150 150 Q256 124 362 150 Q370 176 344 176 Q256 158 168 176 Q142 176 150 150Z" fill="' + (k.brim || '#2B2B33') + '" class="o"/><path d="M226 104 h60 v22 h-60Z" fill="#fff" class="o" style="stroke-width:3"/><text x="256" y="122" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="18" fill="' + (k.col || '#E8504A') + '">' + (k.txt || 'H') + '</text>';
+                case 'headband': { const w = wave(t, 4, 10); return '<path d="M134 172 Q256 132 378 172 L376 196 Q256 156 136 196Z" fill="#E63B3B" class="o"/><circle cx="256" cy="166" r="16" fill="#fff" class="o" style="stroke-width:3"/><circle cx="256" cy="166" r="8" fill="#E63B3B"/>' +
+                    '<path d="M370 184 q30 ' + f(6 + w) + ' 56 ' + f(-4 + w * 1.6) + ' l-6 16 q-28 ' + f(4 - w) + ' -50 ' + f(4 + w * .4) + 'Z M370 184 q34 ' + f(24 + w) + ' 50 ' + f(30 + w * 1.4) + ' l-12 10 q-18 -10 -40 -26Z" fill="#E63B3B" class="o" style="stroke-width:3.5"/>'; }
+                case 'goggles': { const down = k.down; const gy = down ? 240 : 150;
+                    return '<path d="M132 ' + (gy + 6) + ' Q256 ' + (gy - 26) + ' 380 ' + (gy + 6) + '" stroke="#3A3A48" stroke-width="14" fill="none"/>' + [208, 304].map(cx => '<circle cx="' + cx + '" cy="' + gy + '" r="30" fill="#5E6B7A" class="o"/><circle cx="' + cx + '" cy="' + gy + '" r="21" fill="' + (down ? '#BDE6FB' : '#9FD6F0') + '" fill-opacity="' + (down ? .55 : 1) + '" stroke="' + INK + '" stroke-width="3"/><path d="M' + (cx - 10) + ' ' + (gy - 8) + ' q6 -6 14 -4" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>').join('') + '<rect x="236" y="' + (gy - 6) + '" width="40" height="12" rx="5" fill="#3A3A48" class="o" style="stroke-width:3"/>'; }
+                case 'crown': return '<path d="M196 112 L204 52 L230 86 L256 40 L282 86 L308 52 L316 112 Q256 122 196 112Z" fill="#FFD23F" class="o"/><circle cx="256" cy="90" r="8" fill="#F2647A" class="o" style="stroke-width:3"/>';
+                default: return '';
+            }
+        }
+        function glassesArt(g) {
+            if (!g) return '';
+            const k = typeof g === 'string' ? { type: g } : g, dy = k.dy || 0;
+            if (k.type === 'pixel') { let o = ''; const px = 9; const rows = ['XXXXXXXXXXXXXXXXXXXXXXXX', 'XWWXXXXXXX..XXWWXXXXXXX.', '.XXXXXXXX....XXXXXXXX...', '..XXXXXX......XXXXXX....'];
+                rows.forEach((r, ry) => [...r].forEach((c, rx) => { if (c !== '.') o += '<rect x="' + (148 + rx * px) + '" y="' + (220 + dy + ry * px) + '" width="' + px + '" height="' + px + '" fill="' + (c === 'W' ? '#fff' : '#111') + '"/>'; })); return o; }
+            if (k.type === 'round') return '<g transform="translate(0 ' + dy + ')"><circle cx="208" cy="240" r="28" fill="#fff" fill-opacity=".18" stroke="' + INK + '" stroke-width="6"/><circle cx="304" cy="240" r="28" fill="#fff" fill-opacity=".18" stroke="' + INK + '" stroke-width="6"/><path d="M236 236 q20 -10 40 0" stroke="' + INK + '" stroke-width="6" fill="none"/></g>';
+            return '<g transform="translate(0 ' + dy + ')"><path d="M166 222 H246 Q246 268 210 268 Q170 268 166 222Z M266 222 H346 Q342 268 302 268 Q266 268 266 222Z" fill="#1E1B22" class="o"/><path d="M246 228 Q256 220 266 228" stroke="' + INK + '" stroke-width="6" fill="none"/>' +
+                '<path d="M180 232 l22 0 M182 242 l10 0 M280 232 l22 0" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/></g>';
+        }
+        /*
+          pose: x, y (ground point), air (jump height), s (scale), rot (deg, around the feet), sq (squash: <1 squashed, >1 stretched),
+          view ('front'|'back'), headRot, headDy, eyes ('open' or [left,right]), lx, ly (eye look), brows, mouth,
+          armL/armR: [angle, opts] (opts.front forces it in front of the head), legL/legR: [angle, lift], hairUp, sweat, headphones, mic, shadow,
+          fit (outfit key in FITS), hat ('chef'|'cap'|'headband'|'goggles'|'crown' or {type,...}), glasses ('shades'|'pixel'|'round' or {type, dy}), red (0..1 face flush), frizz, soot, t (for fluttering bits)
+        */
+        function harsh(p) {
+            const id = ++uid, view = p.view || 'front', F = FITS[p.fit || 'tee'];
+            const x = p.x ?? 256, y = p.y ?? 482, air = p.air || 0, s = p.s ?? 1, sq = p.sq ?? 1, rot = p.rot || 0;
+            const pants = F.pants || PANTS, shoe = F.shoe || SHOE;
+            const legs = leg('L', ...(p.legL || [0, 0]), pants, shoe) + leg('R', ...(p.legR || [0, 0]), pants, shoe);
+            const shirt = '<path d="' + SHIRT_D + '" fill="' + F.shirt + '"/><clipPath id="sc' + id + '"><path d="' + SHIRT_D + '"/></clipPath><path clip-path="url(#sc' + id + ')" d="M290 318 C312 360 318 400 308 450 H340 V318Z" fill="' + F.sh + '" opacity=".75"/>' +
+                '<path class="ln" d="' + SHIRT_D + '"/>' + (view === 'front' ? '<path d="M236 320 L256 348 L276 320" fill="' + F.neck + '" class="o"/>' + (F.over ? F.over(p) : '') : '<path class="ln" d="M232 322 Q256 332 280 322" style="stroke-width:3.5"/>');
+            const ears = '<circle cx="132" cy="234" r="20" fill="' + SKIN + '" class="o"/><circle cx="380" cy="234" r="20" fill="' + SKIN + '" class="o"/>' +
+                (view === 'front' ? '<path class="ln" d="M128 226 q8 6 2 16 M384 226 q-8 6 -2 16" style="stroke-width:3.5"/>' : '');
+            const hairD = p.frizz ? scallop(HAIR_OUT.map(([hx, hy]) => [256 + (hx - 256) * 1.22, 214 + (hy - 214) * 1.3]), 22) + ' ' + scallop([[372, 214], [354, 178], [322, 172], [292, 160], [262, 172], [232, 160], [200, 174], [168, 180], [146, 210]], 11).replace(/^M/, 'L') + 'Z' : HAIR_D;
+            let head;
+            if (view === 'back') {
+                head = ears + '<path d="' + HAIR_BACK + '" fill="' + HAIR + '"/><path class="ln" d="' + HAIR_BACK + '"/><path d="M200 140 q30 -20 60 -10 M290 130 q24 4 40 24" fill="none" stroke="' + HAIR_HI + '" stroke-width="7" stroke-linecap="round"/>' + hatArt(p.hat, p.t);
+            } else {
+                const E2 = Array.isArray(p.eyes) ? p.eyes : [p.eyes, p.eyes], lx = p.lx || 0, ly = p.ly || 0;
+                head = ears + '<path d="' + HEAD_D + '" fill="' + SKIN + '"/><clipPath id="hc' + id + '"><path d="' + HEAD_D + '"/></clipPath>' +
+                    '<g clip-path="url(#hc' + id + ')"><ellipse cx="372" cy="250" rx="40" ry="110" fill="' + SKIN_SH + '" opacity=".55"/>' + (p.red ? '<rect x="100" y="' + f(340 - p.red * 250) + '" width="320" height="300" fill="#F2545B" opacity=".5"/>' : '') + '</g>' +
+                    '<path d="' + BEARD_D + '" fill="' + BEARD + '"/><path class="ln" d="' + HEAD_D + '"/>' +
+                    (p.soot ? '<g opacity="' + f(p.soot) + '"><ellipse cx="180" cy="200" rx="26" ry="15" fill="#5A4A44"/><ellipse cx="330" cy="270" rx="20" ry="11" fill="#5A4A44"/><circle cx="300" cy="180" r="8" fill="#5A4A44"/></g>' : '') +
+                    [[180, 268], [332, 268]].map(([bx, by]) => '<ellipse cx="' + bx + '" cy="' + by + '" rx="25" ry="14" fill="url(#bl' + id + ')" opacity="' + (p.blush ?? 1) + '"/>').join('') +
+                    eye(E2[0], [208, 240], 'L', lx, ly) + eye(E2[1], [304, 240], 'R', lx, ly) + brows(p.brows, p.browDy || 0) + mouth(p.mouth) +
+                    '<path d="M226 286 C232 272 248 270 256 278 C264 270 280 272 286 286 C276 282 264 284 256 288 C248 284 236 282 226 286Z" fill="' + BEARD + '"/>' +
+                    (p.hairUp ? '<path d="M206 96 l-8 -44 l26 34 l14 -50 l12 52 l26 -40 l-4 50" fill="' + HAIR + '" class="o"/>' : '') +
+                    '<path d="' + hairD + '" fill="' + (p.frizz ? '#3A2420' : HAIR) + '"/><path class="ln" d="' + hairD + '"/>' +
+                    (p.frizz ? '' : '<path d="M196 118 q18 -14 40 -8 M284 104 q22 -4 40 12" fill="none" stroke="' + HAIR_HI + '" stroke-width="7" stroke-linecap="round"/>') +
+                    hatArt(p.hat, p.t) + glassesArt(p.glasses) + (p.sweat ? drop(362, 168 + (p.sweatDy || 0), 1.2) : '');
+            }
+            const phones = p.headphones ? '<path d="M122 236 C112 110 400 110 390 236" fill="none" stroke="' + INK + '" stroke-width="22"/><path d="M122 236 C112 110 400 110 390 236" fill="none" stroke="' + (p.headphones === true ? '#7FB8E8' : p.headphones) + '" stroke-width="13"/>' +
+                '<rect x="104" y="206" width="40" height="64" rx="18" fill="' + (p.headphones === true ? '#7FB8E8' : p.headphones) + '" class="o"/><rect x="368" y="206" width="40" height="64" rx="18" fill="' + (p.headphones === true ? '#7FB8E8' : p.headphones) + '" class="o"/><rect x="112" y="220" width="12" height="36" rx="6" fill="#fff" opacity=".6"/>' +
+                (p.mic ? '<path d="M126 262 Q140 316 214 312" fill="none" stroke="' + INK + '" stroke-width="10" stroke-linecap="round"/><path d="M126 262 Q140 316 214 312" fill="none" stroke="#3A3A48" stroke-width="5" stroke-linecap="round"/><circle cx="218" cy="311" r="9" fill="#3A3A48" class="o" style="stroke-width:3"/><circle cx="130" cy="224" r="4" fill="' + (p.micLed || '#7DD181') + '"/>' : '') : '';
+            const headG = '<g transform="translate(0 ' + f(p.headDy || 0) + ') rotate(' + f(p.headRot || 0) + ' 256 330)">' + head + phones + '</g>';
+            const A = (side, def) => { const v = p['arm' + side] || def; const o = Object.assign({ sleeve: F.shirt, long: F.long, cuff: F.cuff, stripe: F.stripe }, v[1] || {}); return { svg: arm(side, v[0], o), front: (v[1] && v[1].front !== undefined) ? v[1].front : (view === 'front' && v[0] > 90) }; };
+            const aL = A('L', [8]), aR = A('R', [8]);
+            const back = view === 'back';
+            const char = (p.behind || '') + legs + (back ? aL.svg + aR.svg : (aL.front ? '' : aL.svg) + (aR.front ? '' : aR.svg)) + shirt + (p.body || '') + headG + (p.mid || '') + (aL.front && !back ? aL.svg : '') + (aR.front && !back ? aR.svg : '') + (p.held || '');
+            const sx = s * (2 - sq), sy = s * sq;
+            const sh = p.shadow === false ? '' : '<ellipse cx="' + f(x) + '" cy="' + f(y + 4 * s) + '" rx="' + f(104 * s * clamp(1 - air / 320, .4)) + '" ry="' + f(11 * s * clamp(1 - air / 320, .4)) + '" fill="rgba(58,26,24,.13)"/>';
+            return sh + '<g transform="translate(' + f(x) + ' ' + f(y - air) + ') rotate(' + f(rot) + ') scale(' + f(sx * 1000) / 1000 + ' ' + f(sy * 1000) / 1000 + ') translate(-256 -482)"><g filter="url(#hd' + id + ')">' + char + '</g></g>';
+        }
+        /* SVG wrapper with optional camera shake */
+        const frame = (body, shake = 0, t = 0) => { const id = uid; const dx = shake ? f(wave(t, 13, shake)) : 0, dy = shake ? f(wave(t, 11, shake * .7, .3)) : 0; return '<svg class="stk" viewBox="0 0 512 512">' + defs(id) + '<g transform="translate(' + dx + ' ' + dy + ')">' + body + '</g></svg>'; };
+
+        /* ================= props ================= */
+        const laptop = (x = 256, y = 486, sq = 1, screen = '') => '<g transform="translate(' + x + ' ' + y + ') scale(' + f(2 - sq) + ' ' + f(sq) + ') translate(-256 -486)"><path d="M146 468 H366 L378 486 H134Z" fill="#B9C1CC" class="o"/><rect x="162" y="366" width="188" height="106" rx="12" fill="#D6DCE4" class="o"/>' +
+            '<rect x="172" y="376" width="168" height="86" rx="8" fill="#C7CED8"/><path d="M243 410 l-10 8 l10 8 M269 410 l10 8 l-10 8 M260 406 l-8 28" class="ln" style="stroke:#8E97A6;stroke-width:4.5"/><circle cx="326" cy="390" r="9" fill="#F2647A" class="o" style="stroke-width:3"/>' + screen + '</g>';
+        const mug = (x, y, rot = 0) => '<g transform="rotate(' + f(rot) + ' ' + (x + 29) + ' ' + (y + 30) + ')"><path d="M' + (x + 54) + ' ' + (y + 16) + ' h10 a15 15 0 0 1 0 30 h-10" class="ln" style="stroke-width:5"/><rect x="' + x + '" y="' + y + '" width="58" height="60" rx="12" fill="#FFFAF3" class="o"/><path d="M' + x + ' ' + (y + 30) + ' h58" stroke="#E8893C" stroke-width="9"/><rect x="' + x + '" y="' + y + '" width="58" height="60" rx="12" class="ln"/><ellipse cx="' + (x + 29) + '" cy="' + (y + 6) + '" rx="23" ry="4.5" fill="#8A5A3C"/></g>';
+        const steam = (t, x, y, n = 3, sp = 1) => { let o = ''; for (let i = 0; i < n; i++) { const p = ((t * sp + i / n) % 1); o += '<path opacity="' + f(Math.sin(p * PI)) + '" fill="none" stroke="#C9B4A6" stroke-width="5" stroke-linecap="round" d="M' + f(x + (i - 1) * 14 + wave(p, 1, 4)) + ' ' + f(y - p * 60) + ' q-8 -12 0 -24 q8 -12 0 -24"/>'; } return o; };
+        function bugGuy(x, y, s, t, legsHz = 6, rot = 0) {
+            const k = wave(t, legsHz, 5);
+            return '<g transform="translate(' + f(x) + ' ' + f(y) + ') rotate(' + f(rot) + ') scale(' + f(s) + ')">' +
+                '<path class="ln" style="stroke-width:4" d="M-18 -8 l-16 ' + f(-8 + k) + ' M-16 6 l-18 ' + f(2 - k) + ' M-12 18 l-14 ' + f(12 + k) + ' M18 -8 l16 ' + f(-8 - k) + ' M16 6 l18 ' + f(2 + k) + ' M12 18 l14 ' + f(12 - k) + '"/>' +
+                '<ellipse cx="0" cy="4" rx="24" ry="28" fill="#7DD181" class="o"/><path class="ln" d="M0 -22 v52" style="stroke-width:3.5"/><circle cx="-10" cy="0" r="4" fill="' + INK + '"/><circle cx="10" cy="14" r="4" fill="' + INK + '"/>' +
+                '<circle cx="0" cy="-30" r="15" fill="#5BAF62" class="o"/><path class="ln" style="stroke-width:3.5" d="M-8 -40 q-6 -16 ' + f(-16 + k) + ' -16 M8 -40 q6 -16 ' + f(16 - k) + ' -16"/><circle cx="-6" cy="-31" r="4" fill="#fff"/><circle cx="6" cy="-31" r="4" fill="#fff"/><circle cx="-5" cy="-30" r="2" fill="' + INK + '"/><circle cx="7" cy="-30" r="2" fill="' + INK + '"/><path class="ln" d="M-4 -23 q4 3 8 0" style="stroke-width:2.5"/></g>';
+        }
+        function rocket(x, y, rot, t) {
+            const fl = 1 + wave(t, 8, .2);
+            return '<g transform="translate(' + f(x) + ' ' + f(y) + ') rotate(' + f(rot) + ')"><path d="M-12 40 Q0 ' + f(40 + 46 * fl) + ' 12 40Z" fill="#FF8A3C" class="o" style="stroke-width:3.5"/><path d="M-6 40 Q0 ' + f(40 + 24 * fl) + ' 6 40Z" fill="#FFD23F"/>' +
+                '<path d="M-24 20 l-12 22 l18 -6Z M24 20 l12 22 l-18 -6Z" fill="#F2647A" class="o" style="stroke-width:3.5"/><path d="M0 -60 C22 -40 28 2 18 40 H-18 C-28 2 -22 -40 0 -60Z" fill="#FFFAF3" class="o"/><circle cx="0" cy="-12" r="11" fill="#7FB8E8" class="o" style="stroke-width:3.5"/></g>';
+        }
+        function flame(x, y, s, t, ph = 0) {
+            if (s <= .02) return '';
+            const k = 1 + wave(t, 6, .12, ph), w = 1 - wave(t, 6, .06, ph);
+            return '<g transform="translate(' + f(x) + ' ' + f(y) + ') scale(' + f(s * w) + ' ' + f(s * k) + ')"><path d="M0 0 C-26 0 -30 -40 -10 -66 C-8 -44 6 -46 4 -80 C30 -54 30 0 0 0Z" fill="#FF8A3C" stroke="' + INK + '" stroke-width="3.5"/><path d="M0 -4 C-12 -4 -14 -24 -2 -38 C12 -24 12 -4 0 -4Z" fill="#FFD23F"/></g>';
+        }
+        const confetti = (t, t0, cx, cy, n = 14) => { if (t < t0) return ''; const dt = t - t0; let o = ''; const C = ['#F2647A', '#FFD23F', '#7DD181', '#7FB8E8', '#9B7BE0', '#FF8A3C']; for (let i = 0; i < n; i++) { const a = -PI / 2 + (rnd(i) - .5) * 2.6, v = 300 + rnd(i + 9) * 260, px = cx + Math.cos(a) * v * dt, py = cy + Math.sin(a) * v * dt + 520 * dt * dt; if (py > 560) continue; o += '<rect x="-6" y="-9" width="12" height="18" rx="3" fill="' + C[i % 6] + '" stroke="' + INK + '" stroke-width="2.5" transform="translate(' + f(px) + ' ' + f(py) + ') rotate(' + f(dt * 600 * (rnd(i + 3) - .5)) + ')"/>'; } return o; };
+
+        /* ================= the coding pack: 13 scenes ================= */
+        const CODING = [
+            {
+                key: 'hi', label: 'hi!', dur: 2.4, draw(t) {
+                    const air = K(t, [[0, -330], [.3, 30, 'out'], [.42, 0, 'in'], [1.95, 0], [2.08, 24, 'out'], [2.32, -340, 'in']]);
+                    const sq = K(t, [[0, 1.18], [.3, 1.08], [.42, .82], [.54, 1.06], [.64, 1], [1.95, 1], [2.05, .86], [2.12, 1.12]]);
+                    const waving = t > .48 && t < 2;
+                    return frame(harsh({
+                        air, sq, eyes: blinkAt(t, [1.3]) ? 'closed' : (t < .42 ? 'happy' : 'open'), mouth: t < .42 ? 'smile' : 'open', brows: t > .42 && t < .7 ? 'up' : '',
+                        headRot: waving ? wave(t - .48, 1.25, 6) : 0,
+                        armR: [waving ? 120 + wave(t - .48, 2.5, 20) : K(t, [[.3, 20], [.48, 120]]), { open: true, len: 96 }], armL: [t < .42 ? 30 : 10],
+                        legL: [0, t < .42 || t > 1.95 ? 10 : 0], legR: [0, t < .42 || t > 1.95 ? 10 : 0]
+                    }) + typeText(t, .5, 'Hi!', 120, 120, '#FF9A4D', 84, { cps: 9, wave: true }) + star(430, 110, 16, '#FFD23F', P(t, .6, .8, 'back') * (1 - P(t, 2, 2.2))) + star(72, 230, 11, '#9B7BE0', P(t, .7, .9, 'back') * (1 - P(t, 2, 2.2))));
+                }
+            },
+            {
+                key: 'shipped', label: 'shipped!', dur: 2.6, draw(t) {
+                    const slam = t >= .72 && t < .9;
+                    const air = K(t, [[1.15, 0], [1.3, 40, 'out'], [1.5, 0, 'in'], [1.62, 18, 'out'], [1.74, 0, 'in']]);
+                    const sq = K(t, [[.55, 1], [.7, 1.08], [.76, .88], [.9, 1], [1.1, .9], [1.2, 1.1], [1.5, .9], [1.6, 1]]);
+                    const typing = t < .5, up = t >= .5 && t < .72, cheer = t >= 1.15;
+                    const armR = typing ? [-24 + (Math.floor(t * 12) % 2) * 10, { len: 70 }] : up ? [K(t, [[.5, -20], [.68, 150, 'out']]), { front: true }] : cheer ? [125 + wave(t, 4, 14), { open: true, len: 96 }] : [K(t, [[.72, 150], [.8, -10, 'in']]), { front: t < .8 }];
+                    const armL = typing ? [-24 + (Math.floor(t * 12 + 1) % 2) * 10, { len: 70 }] : cheer ? [125 + wave(t, 4, 14, .5), { open: true, len: 96 }] : [-10, { len: 70 }];
+                    const rp = tt => P(tt, .8, 1.7, 'in'), rx = tt => 420 + rp(tt) * 60, ry = tt => 430 - rp(tt) * 640;
+                    const rk = t > .8 ? rp(t) : 0;
+                    const smoke = t > .8 ? [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const ti = .82 + i * .1, a = t - ti; return a > 0 && a < .8 ? puff(rx(ti) + (i % 2 ? 14 : -14) * a * 3, ry(ti) + 60 + a * 20, 12 + a * 36, 1 - a / .8) : ''; }).join('') : '';
+                    const body = harsh({
+                        air, sq, eyes: typing ? 'open' : up || slam ? ['xd', 'xd'] : t < 1.15 ? 'shock' : 'happy', ly: t > .8 && t < 1.15 ? -8 : 0, lx: t > .8 && t < 1.15 ? 6 : 0, brows: typing ? 'focus' : up ? 'focus' : 'up', mouth: typing ? 'flat' : up ? 'grin' : t < 1.15 ? 'o' : 'laugh',
+                        armL, armR, headRot: cheer ? wave(t, 2, 5) : 0, legL: [0, air > 5 ? 12 : 0], legR: [0, air > 5 ? 12 : 0]
+                    });
+                    return frame(smoke + (t > .8 && rk < 1 ? rocket(rx(t), ry(t), 8, t) : '') + body + laptop(256, 486, slam ? .9 : 1) + (slam ? lines(256, 440, 120, 170, 9, .3) : '') + confetti(t, 1.2, 256, 200, 18) + stamp(t, 1.25, 'SHIPPED!', 256, 96, '#7DD181', 70), slam ? 7 : 0, t);
+                }
+            },
+            {
+                key: 'works', label: 'works on my machine', dur: 2.4, draw(t) {
+                    const shrug = t < .8 ? P(t, .1, .35, 'back') * (1 - P(t, .55, .75)) : t < 1.7 ? P(t, 1.0, 1.25, 'back') * (1 - P(t, 1.45, 1.65)) : 0;
+                    const wig = t > 1.75 && t < 2.3 ? (Math.floor(t * 12) % 2 ? -8 : 0) : 0;
+                    return frame(harsh({
+                        sq: 1 + shrug * .05, headDy: -shrug * 10, headRot: K(t, [[0, 0], [.3, -8], [.8, -8], [1.2, 8], [1.7, 8], [2, 0]]), eyes: 'smug', lx: K(t, [[0, 0], [.3, -6], [.8, -6], [1.2, 6], [1.7, 6], [2, 0]]), mouth: 'smirk', brows: shrug > .5 ? 'up' : '', browDy: wig,
+                        armL: [12 + shrug * 18, { open: true, bend: 30 + shrug * 70 }], armR: [12 + shrug * 18, { open: true, bend: 30 + shrug * 70 }]
+                    }) + typeText(t, .15, 'works on', 256, 64, '#FFC93C', 52, { cps: 16 }) + typeText(t, .7, 'my machine', 256, 122, '#FFC93C', 52, { cps: 16 }) +
+                        (t > 1.6 ? '<g transform="translate(436 330) scale(' + f(E.back(P(t, 1.6, 1.8))) + ') rotate(' + f(wave(t, 2, 8)) + ')"><circle r="32" fill="#7DD181" class="o"/><path class="ln" style="stroke:#fff;stroke-width:8" d="M-14 0 l10 10 l18 -20"/></g>' + twinkle(470, 290, 16, P(t, 1.7, 1.9, 'back') * (1 - P(t, 2.1, 2.3))) : ''));
+                }
+            },
+            {
+                key: 'bug', label: 'bug?!', dur: 2.8, draw(t) {
+                    const calm = t < 1.15, noticed = t >= 1.15 && t < 1.35, panic = t >= 1.35;
+                    const bx = K(t, [[.4, 560], [1.1, 330, 'out']]), by = 352 + (t < 1.1 ? Math.abs(wave(t, 3, 4)) : 0);
+                    const air = panic ? K(t, [[1.35, 0], [1.5, 90, 'out'], [1.7, 0, 'in']]) + (t > 1.7 ? Math.abs(wave(t, 6, 16)) : 0) : 0;
+                    const flap = panic ? 120 + wave(t, 7, 22) : 0;
+                    const note = calm ? '<text x="' + f(130 + wave(t, .5, 10)) + '" y="' + f(170 - (t * 60 % 50)) + '" font-size="40" fill="#9B7BE0" stroke="' + INK + '" stroke-width="4" paint-order="stroke" font-family="Fredoka">♪</text>' : '';
+                    return frame(note + harsh({
+                        air, sq: panic ? K(t, [[1.35, .85], [1.45, 1.15], [1.7, 1]]) : 1,
+                        eyes: calm ? (blinkAt(t, [.6]) ? 'closed' : 'happy') : noticed ? 'open' : 'shock', lx: noticed ? 8 : 0, ly: noticed ? 4 : 0, brows: panic ? 'worried' : '', mouth: calm ? 'smile' : noticed ? 'flat' : 'scream', hairUp: panic, sweat: panic, sweatDy: panic ? (t * 80 % 40) : 0,
+                        headRot: calm ? wave(t, 1, 4) : 0,
+                        armL: panic ? [flap, { open: true, len: 96 }] : [-24 + (calm ? (Math.floor(t * 12) % 2) * 10 : 0), { len: 70 }],
+                        armR: panic ? [120 + wave(t, 7, 22, .5), { open: true, len: 96 }] : [-24 + (calm ? (Math.floor(t * 12 + 1) % 2) * 10 : 0), { len: 70 }],
+                        legL: [panic ? wave(t, 7, 18) : 0, air > 5 ? 14 : 0], legR: [panic ? -wave(t, 7, 18) : 0, air > 5 ? 14 : 0]
+                    }) + laptop() + bugGuy(bx, by, 1, t, t < 1.1 ? 8 : 1, t < 1.1 ? -8 : wave(t, 2, 6)) + (panic ? stamp(t, 1.38, 'BUG?!', 256, 100, '#F2647A', 82, -4) : '') + (noticed ? '<text class="word" x="404" y="300" font-size="60" fill="#FFD23F">!</text>' : ''), panic && t < 1.8 ? 6 : 0, t);
+                }
+            },
+            {
+                key: 'focus', label: 'focus mode', dur: 2.4, draw(t) {
+                    const fr = Math.floor(t * 12), beat = Math.abs(Math.sin(t * PI * 2));
+                    const glyphs = ['{ }', '</>', ';', '01', '=>', '[]'].map((g, i) => { const p = (t * .9 + i / 6) % 1; const x = 256 + (i % 2 ? 1 : -1) * (40 + p * 150) * (1 + i % 3 * .2); return '<text x="' + f(x) + '" y="' + f(380 - p * 230) + '" font-size="' + f(26 + p * 10) + '" text-anchor="middle" font-family="DM Mono" font-weight="700" fill="' + ['#7FB8E8', '#FFC93C', '#F2647A', '#7DD181', '#9B7BE0', '#FF8A3C'][i] + '" stroke="' + INK + '" stroke-width="5" paint-order="stroke" opacity="' + f(Math.sin(p * PI)) + '">' + g + '</text>'; }).join('');
+                    const notes = [0, 1].map(i => { const p = (t * .8 + i * .5) % 1; return '<text x="' + f((i ? 410 : 96) + wave(p, 1, 8)) + '" y="' + f(250 - p * 90) + '" font-size="36" fill="#9B7BE0" stroke="' + INK + '" stroke-width="4" paint-order="stroke" opacity="' + f(Math.sin(p * PI)) + '" text-anchor="middle">♪</text>'; }).join('');
+                    const glint = P(t % 1.2, .2, .5);
+                    return frame(glyphs + notes + harsh({
+                        headDy: beat * 8, sq: 1 - beat * .02, headRot: wave(t, .5, 3), headphones: true, eyes: 'open', brows: 'focus', mouth: fr % 6 < 3 ? 'flat' : 'smirk',
+                        armL: [-24 + (fr % 2) * 12, { len: 70 }], armR: [-24 + ((fr + 1) % 2) * 12, { len: 70 }]
+                    }) + (glint > 0 && glint < 1 ? twinkle(222 + glint * 10, 226, 14, Math.sin(glint * PI)) : '') + laptop(256, 486, 1 - (fr % 2) * .015) +
+                        lines(256, 470, 150, 175, 6, PI + .3 + (fr % 2) * .2, .8) + typeText(t, .1, 'focus mode', 256, 84, '#7FB8E8', 60, { cps: 12 }) + (Math.floor(t * 3) % 2 && t > .9 ? '<rect x="420" y="46" width="10" height="44" rx="3" fill="#7FB8E8" stroke="' + INK + '" stroke-width="3"/>' : ''));
+                }
+            },
+            {
+                key: 'lgtm', label: 'LGTM', dur: 2.6, draw(t) {
+                    const read = t < 1.0, toss = t >= 1.0 && t < 1.15, thumbs = t >= 1.15;
+                    const scan = Math.floor(t * 4) % 2 ? 8 : -8;
+                    const paperA = toss || thumbs ? P(t, 1.0, 1.6, 'out') : 0;
+                    const paper = paperA >= 1 ? '' : '<g transform="translate(' + f(256 + paperA * 300) + ' ' + f(400 - paperA * 260 + paperA * paperA * 100) + ') rotate(' + f(paperA * 340) + ')"><rect x="-56" y="-44" width="112" height="88" rx="8" fill="#fff" class="o"/><path class="ln" style="stroke:#B9A9A0;stroke-width:5" d="M-38 -24 h60 M-38 -6 h76 M-38 12 h46"/><text x="-38" y="38" font-family="DM Mono" font-size="16" fill="#7DD181" font-weight="700">+42 -7</text></g>';
+                    return frame(harsh({
+                        eyes: read ? 'open' : thumbs ? ['open', 'happy'] : 'happy', lx: read ? scan : 0, ly: read ? 6 : 0, mouth: read ? 'flat' : 'grin', brows: read ? 'focus' : 'up',
+                        headDy: read ? Math.abs(wave(t, 2, 5)) : 0, headRot: thumbs ? K(t, [[1.15, 0], [1.3, -8, 'out']]) : 0,
+                        sq: thumbs ? K(t, [[1.15, .9], [1.3, 1.06], [1.45, 1]]) : 1,
+                        armL: read ? [-34, { len: 64 }] : [10], armR: read ? [-34, { len: 64 }] : thumbs ? [K(t, [[1.15, 40], [1.3, 118, 'back']]), { thumb: true, len: 92 }] : [K(t, [[1, -34], [1.15, 60]])]
+                    }) + paper + (thumbs ? lines(400, 250, 60, 90, 8, 0, 1 - P(t, 1.3, 1.7)) + star(440, 150, 18, '#FFD23F', P(t, 1.3, 1.5, 'back')) + star(76, 260, 12, '#7FB8E8', P(t, 1.4, 1.6, 'back')) : '') +
+                        (read ? '<text x="420" y="160" font-size="44" font-weight="700" font-family="Fredoka" fill="#B9A9A0" stroke="' + INK + '" stroke-width="4" paint-order="stroke">' + '.'.repeat(1 + Math.floor(t * 4) % 3) + '</text>' : '') + stamp(t, 1.35, 'LGTM!', 150, 118, '#7DD181', 78, -8));
+                }
+            },
+            {
+                key: 'coffee', label: 'need coffee', dur: 3, draw(t) {
+                    const asleep = t < 1.15, sniff = t >= 1.15 && t < 1.45, awake = t >= 1.45;
+                    const mx = K(t, [[.35, -90], [.9, 150, 'out']]);
+                    const grab = awake ? P(t, 1.6, 1.85, 'out') : 0;
+                    const sip = t > 2.0 ? Math.sin(P(t, 2.0, 2.8) * PI) : 0;
+                    const mugX = grab > 0 ? 150 + (227 - 150) * grab : mx, mugY = grab > 0 ? 416 - (416 - 360) * grab - sip * 66 : 416;
+                    const zz = asleep ? [0, 1].map(i => { const p = (t * .8 + i * .5) % 1; return '<text x="' + f(330 + p * 50) + '" y="' + f(200 - p * 80) + '" font-size="' + f(30 + p * 20) + '" font-weight="700" font-family="Fredoka" fill="#9B7BE0" stroke="' + INK + '" stroke-width="5" paint-order="stroke" opacity="' + f(Math.sin(p * PI)) + '">z</text>'; }).join('') : '';
+                    const body = harsh({
+                        air: awake ? K(t, [[1.45, 0], [1.58, 26, 'out'], [1.72, 0, 'in']]) : 0, sq: asleep ? .9 + Math.abs(wave(t, .7, .03)) : awake ? K(t, [[1.45, 1.07], [1.6, 1.04], [1.72, .92], [1.85, 1]]) : 1,
+                        headDy: asleep ? 34 : sniff ? K(t, [[1.15, 34], [1.45, 10]]) : 0, headRot: asleep ? 10 : sniff ? wave(t, 4, 4) : 0,
+                        eyes: asleep ? 'sleepy' : sniff ? 'closed' : sip > .2 ? 'happy' : 'star', mouth: asleep ? 'o' : sniff ? 'sniff' : sip > .2 ? 'none' : 'open', blush: asleep ? .3 : 1,
+                        armL: grab > 0 ? [-30 - sip * 60, { len: 68, front: true }] : [asleep ? 4 : 10], armR: grab > 0 ? [-30 - sip * 60, { len: 68, front: true }] : [asleep ? 4 : 10]
+                    });
+                    const m = mug(mugX, mugY, grab > 0 ? -sip * 20 : 0);
+                    return frame(zz + (grab > 0 ? body + m : m + body) + steam(t, mugX + 29, mugY - 4, 3, .9) +
+                        (asleep ? typeText(t, .1, 'need coffee…', 256, 96, '#C98A5C', 52, { cps: 14, op: .9 }) : '') + (sniff ? '<text class="word" x="400" y="200" font-size="40" fill="#C98A5C">sniff</text>' : '') +
+                        (awake ? stamp(t, 1.5, 'COFFEE!', 256, 100, '#C98A5C', 74) : '') + (sip > .3 ? '<path opacity="' + f(sip) + '" fill="#F2647A" stroke="' + INK + '" stroke-width="3.5" d="' + heartPath(370, 200 - sip * 20, 14) + '"/>' : ''));
+                }
+            },
+            {
+                key: 'fine', label: "it's fine", dur: 2.8, draw(t) {
+                    const grow = P(t, 0, 1.6, 'out'), twitch = t > 1.7 && t < 2.6;
+                    const fl = [[60, 486, 1.3, 0, 0], [120, 490, .9, .4, .15], [410, 488, 1.35, .7, .05], [460, 492, .95, 1.0, .25], [180, 496, .6, 1.2, .1], [340, 498, .65, 1.35, .3], [24, 470, .7, 1.5, .2], [496, 474, .8, 1.5, .35]];
+                    const flames = fl.map(([x, y, s, d, ph]) => flame(x, y, s * E.back(P(t, d * .9, d * .9 + .35)), t, ph)).join('');
+                    const sip = Math.sin(P(t, .7, 1.4) * PI);
+                    const smoke = [0, 1, 2].map(i => { const p = (t * .5 + i / 3) % 1; return puff(100 + i * 160 + wave(p, 1, 20), 380 - p * 300, 20 + p * 30, Math.sin(p * PI) * .45 * grow, '#9C918C'); }).join('');
+                    return frame(smoke + harsh({
+                        sq: 1, eyes: twitch ? ['happy', Math.floor(t * 12) % 3 === 0 ? 'shock' : 'big'] : sip > .2 ? 'happy' : 'happy', mouth: sip > .2 ? 'none' : 'smile', sweat: t > 1.2, sweatDy: t > 1.2 ? P(t, 1.2, 2.6) * 60 : 0,
+                        headRot: twitch ? (Math.floor(t * 12) % 2 ? 2 : -2) : wave(t, .5, 3),
+                        armL: [-30 - sip * 60, { len: 68, front: true }], armR: [-30 - sip * 60, { len: 68, front: true }], held: mug(227, 360 - sip * 66, -sip * 20)
+                    }) + steam(t, 256, 356 - sip * 66) + flames + typeText(t, .3, "it's fine.", 256, 92, '#FF8A3C', 70, { cps: 12 }) + (twitch ? typeText(t, 1.9, '(it is not)', 380, 150, '#B9A9A0', 30, { cps: 20, rot: 8 }) : ''));
+                }
+            },
+            {
+                key: 'failed', label: 'build failed', dur: 2.8, draw(t) {
+                    const prog = P(t, .1, .9, 'io'), fail = t >= .95, melt = t >= 1.25;
+                    const bar = fail ? '<g transform="translate(256 120) scale(' + f(K(t, [[.95, 1.2], [1.1, 1]])) + ')"><rect x="-130" y="-24" width="260" height="48" rx="24" fill="#FFE1E1" class="o"/><text x="0" y="12" text-anchor="middle" font-family="DM Mono" font-weight="700" font-size="28" fill="#D94A5A">✕ build failed</text></g>'
+                        : '<g transform="translate(256 120)"><rect x="-130" y="-24" width="260" height="48" rx="24" fill="#fff" class="o"/><rect x="-118" y="-12" width="' + f(236 * prog * .92) + '" height="24" rx="12" fill="#7DD181"/><text x="0" y="-36" text-anchor="middle" font-family="DM Mono" font-weight="700" font-size="22" fill="#6B4A42">building…</text></g>';
+                    const sq = melt ? K(t, [[1.25, 1], [1.6, .62, 'out']]) + wave(t, 3, .02) : fail ? K(t, [[.95, 1.1], [1.1, 1]]) : 1;
+                    const tears = melt ? [0, 1, 2, 3, 4, 5].map(i => { const p = (t * 1.6 + i / 6) % 1, s = i % 2 ? 1 : -1; const ex = 256 + s * 52; return drop(ex + s * p * 130, 360 - Math.sin(p * PI) * 90 + p * 60, .9, 1 - p); }).join('') : '';
+                    return frame(bar + harsh({
+                        sq, eyes: fail ? (melt ? 'cry' : 'shock') : 'open', ly: fail ? 0 : -10, brows: fail ? 'worried' : 'up', mouth: melt ? 'wail' : fail ? 'wobble' : 'o', hairUp: fail && !melt,
+                        armL: [melt ? 30 : -30, { len: melt ? 70 : 64 }], armR: [melt ? 30 : -30, { len: melt ? 70 : 64 }], headDy: melt ? K(t, [[1.25, 0], [1.6, 30]]) : 0
+                    }) + tears + (melt ? typeText(t, 1.3, 'nooo', 256, 196, '#8FD0F5', 44, { cps: 10, wave: true }) : ''), fail && t < 1.25 ? 6 : 0, t);
+                }
+            },
+            {
+                key: 'lol', label: 'lol', dur: 2.6, draw(t) {
+                    const gig = t < .35, burst = t >= .35 && t < .7, floor = t >= .7;
+                    const rot = floor ? K(t, [[.7, -20], [.95, -84, 'out']]) + (t > .95 ? wave(t, 3, 6) : 0) : burst ? K(t, [[.35, 0], [.7, -20]]) : 0;
+                    const x = floor ? K(t, [[.7, 256], [.95, 420, 'out']]) : 256, gy = floor ? K(t, [[.7, 482], [.95, 392, 'out']]) : 482;
+                    const kick = t > .95 ? wave(t, 6, 22) : 0, pound = t > .95 ? 60 + Math.abs(wave(t, 3, 40)) : 10;
+                    const tears = t > .4 ? [0, 1, 2, 3].map(i => { const p = (t * 2 + i / 4) % 1; return drop((floor ? 150 : 256) + (i % 2 ? -1 : 1) * (40 + p * 60), (floor ? 330 : 280) - Math.sin(p * PI) * 50 + p * 40, .8, 1 - p); }).join('') : '';
+                    return frame(harsh({
+                        x, y: gy, rot, s: floor ? .9 : 1, sq: gig ? 1 + wave(t, 6, .02) : 1, eyes: gig ? 'happy' : 'xd', mouth: gig ? 'smile' : 'laugh', shadow: !floor,
+                        headRot: gig ? wave(t, 6, 3) : 0,
+                        armL: floor ? [pound * .8, { hand: 'fist', bend: 30 }] : [-18 + (burst ? 10 : 0)], armR: floor ? [-30, { len: 70 }] : [-18],
+                        legL: floor ? [-40 + kick, 0] : [0, 0], legR: floor ? [-60 - kick, 0] : [0, 0]
+                    }) + (floor ? '<ellipse cx="256" cy="488" rx="190" ry="12" fill="rgba(58,26,24,.13)"/>' : '') + tears + (floor && Math.floor(t * 6) % 2 ? lines(330, 470, 24, 44, 5, PI, .8) : '') +
+                        typeText(t, .4, 'LOL', 256, 112, '#FFC93C', 100, { cps: 10, wave: true }) + typeText(t, 1.2, 'ha ha', 400, 200, '#FF8A5B', 36, { cps: 10, rot: 10, wave: true }), burst ? 3 : 0, t);
+                }
+            },
+            {
+                key: 'thanks', label: 'thank you', dur: 2.6, draw(t) {
+                    const bow = K(t, [[.2, 0], [.55, 1, 'out'], [1.0, 1], [1.2, 0, 'back']]);
+                    const hp = t > 1.15 ? E.back(P(t, 1.15, 1.45)) : 0, beat = t > 1.45 ? 1 + Math.max(0, Math.sin(t * PI * 4)) * .08 : 1;
+                    const hearts = t > 1.3 ? [0, 1, 2, 3, 4].map(i => { const p = ((t - 1.3) * .7 + i / 5) % 1; const hx = 256 + (i - 2) * 80 + wave(p, 1, 14); return heart(hx, 380 - p * 300, 10 + rnd(i) * 8, Math.sin(p * PI)); }).join('') : '';
+                    return frame(hearts + harsh({
+                        headDy: bow * 46, headRot: 0, sq: 1 - bow * .1, eyes: bow > .3 ? 'happy' : t > 1.2 ? 'happy' : 'open', mouth: bow > .3 ? 'smile' : 'open', blush: 1,
+                        armL: [-30, { len: 68, front: true }], armR: [-30, { len: 68, front: true }],
+                        held: hp > 0 ? '<g transform="translate(256 410) scale(' + f(hp * beat) + ')"><path d="' + heartPath(0, 0, 32) + '" fill="#F2647A" class="o"/><ellipse cx="-20" cy="-26" rx="10" ry="6" fill="#fff" opacity=".7"/></g>' : '<circle cx="256" cy="412" r="16" fill="' + SKIN + '" class="o"/>'
+                    }) + (t > 1.15 && t < 1.6 ? lines(256, 410, 60, 90, 10, 0, 1 - P(t, 1.15, 1.6)) : '') + typeText(t, .9, 'thank you!', 256, 94, '#F2647A', 66, { cps: 14, wave: true }));
+                }
+            },
+            {
+                key: 'idea', label: 'idea!', dur: 2.6, draw(t) {
+                    const think = t < 1.3, aha = t >= 1.3;
+                    const dots = [0, 1, 2].map(i => t > .3 + i * .25 && think ? '<circle cx="' + (396 + i * 24) + '" cy="104" r="8" fill="' + INK + '"/>' : '').join('');
+                    const bubble = think ? '<g transform="translate(420 110) scale(' + f(E.back(P(t, .1, .3))) + ') translate(-420 -110)"><circle cx="352" cy="210" r="9" fill="#fff" class="o"/><circle cx="374" cy="176" r="14" fill="#fff" class="o"/><path d="M372 70 C372 40 468 40 468 70 C496 74 496 136 466 138 C458 164 380 164 376 140 C346 136 344 76 372 70Z" fill="#fff" class="o"/>' + dots + '</g>' : '';
+                    const bp = aha ? E.back(P(t, 1.3, 1.5)) : 0;
+                    const bulb = aha ? '<g transform="translate(256 70) scale(' + f(bp) + ')">' + lines(0, 0, 50, 70 + wave(t, 4, 6), 10, t * .5) + '<circle r="38" fill="#FFE27A" class="o"/><rect x="-16" y="32" width="32" height="22" rx="5" fill="#B9C1CC" class="o"/><path class="ln" d="M-10 8 q10 -16 20 0" style="stroke-width:4"/></g>' : '';
+                    return frame(bubble + harsh({
+                        air: aha ? K(t, [[1.3, 0], [1.42, 40, 'out'], [1.56, 0, 'in']]) : 0, sq: aha ? K(t, [[1.3, 1.12], [1.56, .9], [1.7, 1]]) : 1, s: .9, y: 486,
+                        eyes: aha ? 'big' : 'open', lx: think ? (t < .7 ? -7 : 7) : 0, ly: think ? -8 : 0, brows: aha ? 'up' : 'focus', mouth: aha ? 'open' : t < .7 ? 'smirk' : 'flat',
+                        headRot: think ? (t < .7 ? -6 : 6) : 0,
+                        armR: think ? [168, { len: 64, front: true }] : [150, { thumb: true, len: 96 }], armL: [10]
+                    }) + bulb + (aha ? stamp(t, 1.4, 'aha!', 110, 150, '#FFC93C', 70) : typeText(t, .2, 'hmm…', 120, 120, '#9B7BE0', 60, { cps: 8 })));
+                }
+            },
+            {
+                key: 'bye', label: 'logging off', dur: 2.8, draw(t) {
+                    const wavePh = t < .55, turn = t >= .55 && t < .7, run = t >= .7 && t < 1.75;
+                    const pr = P(t, .7, 1.75, 'in');
+                    const s = run ? 1 - pr * .86 : t >= 1.75 ? .14 : 1, y = run ? 482 - pr * 250 : t >= 1.75 ? 232 : 482;
+                    const gone = t >= 1.75;
+                    const legA = run ? wave(t, 6, 30) : 0;
+                    const dust = run ? [0, 1, 2, 3].map(i => { const ti = .75 + i * .22, a = t - ti; if (a < 0 || a > .5) return ''; const pp = P(ti, .7, 1.75, 'in'); return puff(256 + (i % 2 ? 30 : -30) * (1 - pp), 482 - pp * 250 + 10, (10 + a * 50) * (1 - pp * .8), 1 - a / .5); }).join('') : '';
+                    const tw = gone ? twinkle(256, 200, 30, Math.sin(P(t, 1.75, 2.3) * PI)) : '';
+                    const ch = gone ? '' : harsh({
+                        x: 256, y, s, view: t < .62 ? 'front' : 'back', sq: turn ? .9 : run ? 1 + Math.abs(wave(t, 6, .05)) : 1, air: run ? Math.abs(wave(t, 6, 18 * s)) : 0,
+                        eyes: 'happy', mouth: 'open', headRot: wavePh ? wave(t, 2, 5) : 0,
+                        armR: wavePh ? [120 + wave(t, 2.5, 20), { open: true, len: 96 }] : run ? [wave(t, 6, 40), {}] : [10], armL: run ? [-wave(t, 6, 40), {}] : [10],
+                        legL: [legA, run && legA > 0 ? 16 : 0], legR: [-legA, run && legA < 0 ? 16 : 0], shadow: true
+                    });
+                    return frame(dust + ch + tw + typeText(t, .1, 'logging off…', 256, 70, '#7FB8E8', 50, { cps: 16 }) + typeText(t, .3, 'bye!', 404, 150, '#FF9A4D', 64, { cps: 8, rot: 10 }));
+                }
+            }
+        ];
+
+        /* every pack registers itself here: { title, blurb, list } */
+        const REG = { coding: { title: 'Coding pack', star: 'Chibi Harsh', list: CODING } };
+    </script>
+    <script>/* cache-busted so edits always show */ ['kit', 'cooking', 'gaming', 'karate', 'cars', 'electronics', 'music', 'boss', 'sarcasm', 'english', 'hindi'].forEach(n => document.write('<script src="packs/' + n + '.js?' + Date.now() + '"><\/script>'));</script>
+    <script>
+        const PACKS = Object.fromEntries(Object.entries(REG).map(([k, v]) => [k, v.list]));
+        window.PACKS = Object.fromEntries(Object.entries(PACKS).map(([k, v]) => [k, v.map(s => ({ key: s.key, dur: s.dur }))]));
+        const FPS = 12;
+        const params = new URLSearchParams(location.search);
+        const find = id => { const [pack, key] = id.split('/'); return PACKS[pack].find(s => s.key === key); };
+        const pack = document.getElementById('pack');
+
+        if (params.get('solo')) {
+            const sc = find(params.get('solo'));
+            document.body.classList.add('solo');
+            window.__frame = t => { uid = 0; document.getElementById('solo').innerHTML = sc.draw(t); };
+            window.__frame(0);
+        } else if (params.has('overview')) {
+            const list = PACKS[params.get('overview') || 'coding'];
+            pack.className = 'strip';
+            pack.innerHTML = list.map(sc => Array.from({ length: 8 }, (_, i) => { const t = Math.round(i / 8 * sc.dur * FPS) / FPS; return '<figure>' + sc.draw(t) + '<figcaption>' + sc.key + ' ' + t.toFixed(2) + '</figcaption></figure>'; }).join('')).join('');
+        } else if (params.get('sheet')) {
+            const sc = find(params.get('sheet'));
+            document.getElementById('title').textContent = sc.label + ' — every frame';
+            pack.className = 'strip';
+            const n = Math.round(sc.dur * FPS);
+            pack.innerHTML = Array.from({ length: n }, (_, i) => '<figure>' + sc.draw(i / FPS) + '<figcaption>' + (i / FPS).toFixed(2) + 's</figcaption></figure>').join('');
+        } else {
+            /* the gallery: every pack, playing live */
+            const all = [];
+            pack.outerHTML = ['coding', 'boss', 'english', 'hindi'].filter(k => REG[k]).map(k => [k, REG[k]]).map(([k, v]) => '<h2 class="pack-title" id="' + k + '">' + v.title + ' <span class="mono">' + v.star + ' · ' + v.list.length + ' stickers</span></h2><div class="pack">' +
+                v.list.map(s => { all.push(s); return '<figure><div class="slot"></div><figcaption>' + s.label + '</figcaption></figure>'; }).join('') + '</div>').join('');
+            const slots = [...document.querySelectorAll('.slot')];
+            let last = -1;
+            const tick = now => {
+                const fr = Math.floor(now / 1000 * FPS);
+                if (fr !== last) { last = fr; all.forEach((s, i) => { const r = slots[i].getBoundingClientRect(); if (r.bottom > -50 && r.top < innerHeight + 50) slots[i].innerHTML = s.draw((fr / FPS) % s.dur); }); }
+                requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+            /* the pack headings are built by script, so jump to #pack once they exist */
+            const target = location.hash && document.getElementById(location.hash.slice(1));
+            if (target) requestAnimationFrame(() => target.scrollIntoView());
+        }
+    </script>
+</body>
+
+</html>

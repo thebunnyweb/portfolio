@@ -8,7 +8,7 @@
     <meta name="description" content="Harsh is an engineer in New York. Developer tools, AI agents and small useful apps: Moka, filemag, boop, ghostsay, Park Pilot, OpenMug.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link
-        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Caveat:wght@500;700&family=DM+Mono:wght@400;500&display=swap"
         rel="stylesheet">
     <style>
         :root {
@@ -1229,6 +1229,602 @@
             padding-top: 8px
         }
 
+        /* view switch */
+        .view-switch {
+            display: inline-flex;
+            padding: 4px;
+            gap: 4px;
+            border: 2.5px solid var(--ink);
+            border-radius: 999px;
+            background: var(--paper);
+            box-shadow: 3px 3px 0 var(--ink);
+            margin-top: 14px
+        }
+
+        .view-switch button {
+            font: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 6px 14px;
+            border: 0;
+            border-radius: 999px;
+            background: none;
+            color: var(--ink);
+            cursor: pointer
+        }
+
+        .view-switch button[aria-pressed="true"] {
+            background: var(--ink);
+            color: var(--paper)
+        }
+
+        .view-switch button[aria-pressed="false"]:hover {
+            background: color-mix(in oklab, var(--accent) 22%, transparent)
+        }
+
+        #work[data-view="book"] .work-grid,
+        #work[data-view="grid"] .book,
+        #work[data-view="grid"] .book-nav {
+            display: none
+        }
+
+        /* work: a sketchbook, one project per spread */
+        .hand {
+            font-family: 'Caveat', 'Fredoka', cursive
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap
+        }
+
+        .book {
+            position: relative;
+            padding: 14px;
+            background: var(--ink);
+            border-radius: 20px;
+            box-shadow: 9px 11px 0 color-mix(in oklab, var(--ink) 28%, transparent)
+        }
+
+        .book::before,
+        .book::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            bottom: 12px;
+            width: 7px;
+            background: repeating-linear-gradient(90deg, var(--soft) 0 1.5px, color-mix(in oklab, var(--ink) 45%, var(--soft)) 1.5px 2.5px);
+            border-radius: 4px
+        }
+
+        .book::before {
+            left: 6px
+        }
+
+        .book::after {
+            right: 6px
+        }
+
+        .book__pages {
+            position: relative;
+            height: 570px;
+            perspective: 2400px;
+            touch-action: pan-y;
+            z-index: 1
+        }
+
+        .book__pages::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            margin-left: -1px;
+            background: color-mix(in oklab, var(--ink) 30%, transparent);
+            z-index: 2;
+            pointer-events: none
+        }
+
+        .spread {
+            display: none;
+            position: absolute;
+            inset: 0;
+            grid-template-columns: 1fr 1fr
+        }
+
+        .spread.is-on {
+            display: grid
+        }
+
+        .spread.is-under {
+            z-index: 1
+        }
+
+        .spread.is-top {
+            z-index: 2
+        }
+
+        .page {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 0;
+            padding: 30px 38px 46px;
+            overflow: hidden;
+            background-color: var(--paper);
+            background-image: linear-gradient(color-mix(in oklab, var(--ink) 6%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--ink) 6%, transparent) 1px, transparent 1px);
+            background-size: 22px 22px
+        }
+
+        .page--l {
+            border-radius: 10px 3px 3px 10px;
+            box-shadow: inset -30px 0 32px -26px rgba(58, 26, 24, .45)
+        }
+
+        .page--r {
+            border-radius: 3px 10px 10px 3px;
+            box-shadow: inset 30px 0 32px -26px rgba(58, 26, 24, .45)
+        }
+
+        .page--fig {
+            justify-content: center
+        }
+
+        /* hand-drawn lines that boil */
+        .doodle {
+            overflow: visible
+        }
+
+        .doodle path,
+        .doodle circle {
+            fill: none;
+            stroke: var(--ink);
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round
+        }
+
+        .doodle,
+        .sk-frame::before {
+            filter: url(#rough-1);
+            animation: boil .45s steps(1) infinite
+        }
+
+        @keyframes boil {
+            0% {
+                filter: url(#rough-1)
+            }
+
+            33% {
+                filter: url(#rough-2)
+            }
+
+            66% {
+                filter: url(#rough-3)
+            }
+        }
+
+        .pg-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 24px;
+            color: var(--ink-2)
+        }
+
+        .sticker {
+            font-size: 32px;
+            line-height: 1;
+            display: inline-block;
+            transform: rotate(10deg);
+            animation: wobble 2.6s ease-in-out infinite
+        }
+
+        @keyframes wobble {
+            50% {
+                transform: rotate(-6deg) translateY(-3px)
+            }
+        }
+
+        .sk-frame {
+            position: relative;
+            margin: 8px 2px 6px;
+            transform: rotate(-1.3deg)
+        }
+
+        .sk-frame::before {
+            content: '';
+            position: absolute;
+            inset: -7px;
+            border: 2px solid color-mix(in oklab, var(--ink) 55%, transparent);
+            border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+            pointer-events: none
+        }
+
+        .sk-frame .screen {
+            border: 2.5px solid var(--ink);
+            border-radius: 14px 18px 12px 20px / 18px 12px 20px 14px;
+            box-shadow: 4px 5px 0 var(--ink)
+        }
+
+        .tape {
+            position: absolute;
+            z-index: 2;
+            top: -8px;
+            width: 86px;
+            height: 24px;
+            background: color-mix(in oklab, var(--accent) 50%, transparent);
+            clip-path: polygon(3% 0, 97% 0, 100% 22%, 96% 48%, 100% 74%, 97% 100%, 3% 100%, 0 76%, 4% 50%, 0 24%)
+        }
+
+        .tape--l {
+            left: -22px;
+            transform: rotate(-30deg)
+        }
+
+        .tape--r {
+            right: -22px;
+            transform: rotate(30deg)
+        }
+
+        .pg-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 4px;
+            margin: 4px 0 0 8px;
+            font-size: 25px;
+            line-height: 1.05;
+            color: var(--ink)
+        }
+
+        .pg-note .doodle {
+            width: 58px;
+            height: 42px;
+            flex: none;
+            margin-top: -6px
+        }
+
+        .pg-num {
+            position: absolute;
+            bottom: 14px;
+            font-size: 21px;
+            color: var(--ink-2)
+        }
+
+        .page--l .pg-num {
+            left: 38px
+        }
+
+        .page--r .pg-num {
+            right: 38px
+        }
+
+        .pg-ch {
+            font-size: 25px;
+            color: var(--accent);
+            font-weight: 700;
+            transform: rotate(-2deg);
+            transform-origin: left
+        }
+
+        .pg-title {
+            position: relative;
+            align-self: flex-start;
+            margin: 0 0 8px;
+            font-family: 'Caveat', cursive;
+            font-weight: 700;
+            font-size: 66px;
+            line-height: .9;
+            letter-spacing: -.01em
+        }
+
+        .scrib {
+            position: absolute;
+            left: -4px;
+            bottom: -12px;
+            width: calc(100% + 8px);
+            height: 16px;
+            overflow: visible
+        }
+
+        .scrib path {
+            fill: none;
+            stroke: var(--accent);
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-dasharray: 1;
+            stroke-dashoffset: 1;
+            animation: draw .8s .3s ease-out forwards
+        }
+
+        @keyframes draw {
+            to {
+                stroke-dashoffset: 0
+            }
+        }
+
+        .pg-tag {
+            position: absolute;
+            top: 26px;
+            right: 26px;
+            max-width: 46%;
+            padding: 7px 11px;
+            font: 500 11px/1.3 'DM Mono', monospace;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            text-align: center;
+            background: color-mix(in oklab, var(--accent) 26%, var(--paper));
+            box-shadow: 2px 3px 0 color-mix(in oklab, var(--ink) 22%, transparent);
+            transform: rotate(4deg)
+        }
+
+        .pg-line {
+            margin: 6px 0 0;
+            font-weight: 500;
+            font-size: 19px;
+            line-height: 1.3
+        }
+
+        .pg-desc {
+            margin: 0;
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--ink-2);
+            text-wrap: pretty
+        }
+
+        .pg-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: auto;
+            padding-top: 10px
+        }
+
+        .page .card__link {
+            font-size: 14px;
+            padding: 7px 14px;
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px
+        }
+
+        /* dog-ear corners turn the page */
+        .corner {
+            position: absolute;
+            bottom: 0;
+            z-index: 3;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            transition: width .2s, height .2s;
+            filter: drop-shadow(-2px -2px 2px rgba(58, 26, 24, .18))
+        }
+
+        .corner--r {
+            right: 0;
+            background: linear-gradient(to top left, var(--ink) 50%, color-mix(in oklab, var(--soft) 82%, var(--ink)) 50%)
+        }
+
+        .corner--l {
+            left: 0;
+            background: linear-gradient(to top right, var(--ink) 50%, color-mix(in oklab, var(--soft) 82%, var(--ink)) 50%);
+            filter: drop-shadow(2px -2px 2px rgba(58, 26, 24, .18))
+        }
+
+        .corner {
+            pointer-events: none
+        }
+
+        /* opening, contents and the end */
+        .pg-open {
+            justify-content: center;
+            text-align: center
+        }
+
+        .pg-small {
+            margin: 0;
+            font-size: 25px;
+            color: var(--ink-2)
+        }
+
+        .pg-owner {
+            position: relative;
+            align-self: center;
+            margin: 0 0 14px;
+            font-family: 'Caveat', cursive;
+            font-weight: 700;
+            font-size: 92px;
+            line-height: .9
+        }
+
+        .pg-sub {
+            margin: 6px auto 0;
+            max-width: 300px;
+            font-size: 26px;
+            line-height: 1.1
+        }
+
+        .cup {
+            width: 112px;
+            height: 104px;
+            margin: 14px auto 6px
+        }
+
+        .pg-hint {
+            margin: 0;
+            font-size: 22px;
+            color: var(--accent)
+        }
+
+        .pg-hint span {
+            display: inline-block;
+            animation: nudge 1.2s ease-in-out infinite
+        }
+
+        @keyframes nudge {
+            50% {
+                transform: translateX(6px)
+            }
+        }
+
+        .toc {
+            list-style: none;
+            margin: 14px 0 0;
+            padding: 0;
+            display: grid;
+            gap: 2px
+        }
+
+        .toc__item {
+            width: 100%;
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            padding: 7px 6px;
+            border: 0;
+            border-radius: 8px;
+            background: none;
+            font: inherit;
+            font-size: 19px;
+            color: var(--ink);
+            text-align: left;
+            cursor: pointer
+        }
+
+        .toc__item:hover {
+            background: color-mix(in oklab, var(--accent) 16%, transparent)
+        }
+
+        .toc__ch,
+        .toc__pg {
+            font-family: 'Caveat', cursive;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent)
+        }
+
+        .toc__ch {
+            width: 16px
+        }
+
+        .toc__pg {
+            color: var(--ink-2)
+        }
+
+        .toc__dots {
+            flex: 1;
+            border-bottom: 2.5px dotted color-mix(in oklab, var(--ink) 30%, transparent);
+            transform: translateY(-6px)
+        }
+
+        .pg-end {
+            justify-content: center
+        }
+
+        .pg-end p {
+            margin: 0;
+            font-size: 17px;
+            color: var(--ink-2)
+        }
+
+        .pg-end .pg-owner {
+            align-self: flex-start;
+            font-size: 64px
+        }
+
+        .pg-back {
+            align-items: center;
+            justify-content: center;
+            text-align: center
+        }
+
+        .pg-back .doodle {
+            width: 150px;
+            height: 120px
+        }
+
+        .pg-back .hand {
+            font-size: 36px;
+            margin: 6px 0 14px
+        }
+
+        /* the page curl: a fold that follows the pointer */
+        .curl,
+        .curl__under,
+        .curl__flapwrap,
+        .curl__shade {
+            position: absolute;
+            inset: 0;
+            pointer-events: none
+        }
+
+        .curl {
+            z-index: 3
+        }
+
+        .curl__flapwrap {
+            filter: drop-shadow(0 2px 10px rgba(58, 26, 24, .35))
+        }
+
+        .curl i {
+            position: absolute;
+            left: 0;
+            top: 0
+        }
+
+        .curl__flap {
+            position: absolute;
+            left: 0;
+            top: 0;
+            transform-origin: 0 0;
+            overflow: hidden
+        }
+
+        .curl__flap>.page {
+            position: absolute;
+            inset: 0;
+            height: 100%
+        }
+
+        .book__pages.can-grab {
+            cursor: grab
+        }
+
+        .book__pages.is-grabbing,
+        .book__pages.is-grabbing * {
+            cursor: grabbing !important;
+            user-select: none
+        }
+
+        .book-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            margin-top: 30px
+        }
+
+        .book-nav__at {
+            min-width: 150px;
+            text-align: center;
+            font-size: 24px;
+            color: var(--ink-2)
+        }
+
+        .book-nav .btn {
+            white-space: nowrap
+        }
+
+        .book-nav .btn:disabled {
+            opacity: .35;
+            pointer-events: none
+        }
+
         .card__link {
             font: inherit;
             font-size: 13px;
@@ -1454,6 +2050,7 @@
             font-size: 10.5px;
             letter-spacing: .08em;
             text-transform: uppercase;
+            white-space: nowrap;
             margin-bottom: 4px
         }
 
@@ -1705,6 +2302,95 @@
             color: var(--paper)
         }
 
+
+        /* stickers */
+        .stk-packs {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 24px
+        }
+
+        .stk-pack {
+            border: 2.5px solid var(--ink);
+            border-radius: 22px;
+            background: #fff;
+            box-shadow: 5px 5px 0 var(--ink);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column
+        }
+
+        .stk-pack__art {
+            background: #EFE7DE;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            padding: 10px;
+            border-bottom: 2.5px solid var(--ink)
+        }
+
+        .stk-pack__art img {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1;
+            display: block
+        }
+
+        .stk-pack__body {
+            padding: 16px 18px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1
+        }
+
+        .stk-pack__body h3 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .stk-pack__body h3 img {
+            width: 30px;
+            height: 30px
+        }
+
+        .stk-pack__body p {
+            margin: 0 0 10px;
+            color: var(--ink-2);
+            font-size: 15px;
+            text-wrap: pretty
+        }
+
+        .stk-pack__links {
+            margin-top: auto;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        .stk-soon {
+            font: 12px 'DM Mono', monospace;
+            letter-spacing: .06em;
+            color: var(--ink-2)
+        }
+
+        @media (max-width:1240px) {
+            .stk-packs {
+                grid-template-columns: repeat(2, minmax(0, 1fr))
+            }
+        }
+
+        @media (max-width:640px) {
+            .stk-packs {
+                grid-template-columns: 1fr;
+                max-width: 520px
+            }
+        }
+
         /* sections */
         section {
             padding: 88px 0;
@@ -1903,6 +2589,93 @@
             .card--wide-desktop {
                 grid-column: auto
             }
+
+            .page {
+                padding: 26px 24px 44px
+            }
+
+            .page--l .pg-num {
+                left: 24px
+            }
+
+            .page--r .pg-num {
+                right: 24px
+            }
+
+            .pg-title {
+                font-size: 54px
+            }
+
+            .pg-tag {
+                position: static;
+                align-self: flex-start;
+                max-width: none
+            }
+        }
+
+        @media (max-width:760px) {
+            .book {
+                padding: 10px
+            }
+
+            .book::before,
+            .book::after,
+            .book__pages::after,
+            .corner {
+                display: none
+            }
+
+            .book__pages {
+                height: auto;
+                overflow: hidden
+            }
+
+            .spread {
+                position: relative;
+                inset: auto;
+                grid-template-columns: minmax(0, 1fr)
+            }
+
+            .spread.is-top {
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                transform-origin: left center
+            }
+
+            .page--l {
+                border-radius: 10px 10px 3px 3px;
+                box-shadow: inset 0 -30px 32px -28px rgba(58, 26, 24, .4)
+            }
+
+            .page--r {
+                border-radius: 3px 3px 10px 10px;
+                box-shadow: inset 0 30px 32px -28px rgba(58, 26, 24, .4)
+            }
+
+            .pg-open,
+            .pg-end {
+                padding-top: 40px;
+                padding-bottom: 40px
+            }
+
+            .pg-back {
+                display: none
+            }
+
+            .book-nav {
+                gap: 10px
+            }
+
+            .book-nav__at {
+                min-width: 0;
+                font-size: 21px
+            }
+
+            .pg-end {
+                border-radius: 10px
+            }
         }
 
         @media (max-width:640px) {
@@ -1984,7 +2757,8 @@
                 animation: none !important
             }
 
-            .hero h1 em path {
+            .hero h1 em path,
+            .scrib path {
                 stroke-dashoffset: 0
             }
         }
@@ -1998,6 +2772,7 @@
             <nav class="nav-links" aria-label="Primary">
                 <a class="btn btn--sm" href="#work">Work</a>
                 <a class="btn btn--sm" href="#about">About</a>
+                <a class="btn btn--sm" href="#stickers">Stickers</a>
                 <a class="btn btn--sm" href="https://github.com/thebunnyweb" target="_blank" rel="noopener">GitHub ↗</a>
                 <a class="btn btn--sm btn--solid" href="https://www.linkedin.com/in/reachharsh" target="_blank"
                     rel="noopener">LinkedIn ↗</a>
@@ -2087,14 +2862,34 @@
                 </div>
             </div>
 
-            <section id="work">
+            <section id="work" data-view="book">
                 <div class="sec-head">
                     <div>
                         <div class="mono"><span class="dot"></span>Work</div>
                         <h2>Things I've built.</h2>
                     </div>
-                    <p class="sec-note">Each preview is a small working model of the real tool. The mug dial turns.</p>
+                    <div>
+                        <p class="sec-note">Each preview is a small working model of the real tool. Grab a page corner and turn it.</p>
+                        <div class="view-switch" role="group" aria-label="View projects as">
+                            <button type="button" data-view="book" aria-pressed="true">📖 Sketchbook</button>
+                            <button type="button" data-view="grid" aria-pressed="false">▦ Grid</button>
+                        </div>
+                    </div>
                 </div>
+                <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+                    <filter id="rough-1"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>
+                    <filter id="rough-2"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>
+                    <filter id="rough-3"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="13"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>
+                </svg>
+                <div class="book" id="book" role="region" aria-roledescription="sketchbook" aria-label="Projects sketchbook">
+                    <div class="book__pages" id="bookPages"></div>
+                </div>
+                <div class="book-nav">
+                    <button class="btn btn--sm" id="bkPrev" aria-label="Previous page">← prev</button>
+                    <span class="hand book-nav__at" id="bkAt" aria-hidden="true"></span>
+                    <button class="btn btn--sm btn--solid" id="bkNext" aria-label="Next page">next →</button>
+                </div>
+                <p class="sr-only" id="bkLive" aria-live="polite"></p>
                 <div class="work-grid" id="workGrid"></div>
             </section>
 
@@ -2193,6 +2988,86 @@
                     </ol>
                 </div>
             </section>
+
+            <section id="stickers">
+                <div class="sec-head">
+                    <div>
+                        <div class="mono"><span class="dot"></span>Stickers</div>
+                        <h2>Oh, and stickers.</h2>
+                    </div>
+                    <p class="sec-note">Made these instead of sleeping. Four packs of a chubby me. They're free, they're for WhatsApp, and they're mostly for me. Help yourself.</p>
+                </div>
+                <div class="stk-packs">
+                    <article class="stk-pack">
+                        <div class="stk-pack__art">
+                            <img src="stickers/out/coding/shipped.webp" alt="" width="256" height="256" loading="lazy" decoding="async">
+                            <img src="stickers/out/coding/bug.webp" alt="" width="256" height="256" loading="lazy" decoding="async">
+                            <img src="stickers/out/coding/fine.webp" alt="" width="256" height="256" loading="lazy" decoding="async">
+                            <img src="stickers/out/coding/bye.webp" alt="" width="256" height="256" loading="lazy" decoding="async">
+                        </div>
+                        <div class="stk-pack__body">
+                            <h3><img src="stickers/out/coding/tray.png" alt="" width="30" height="30">Chubby coding</h3>
+                            <div class="mono">13 animated stickers</div>
+                            <p>For when the build fails and words won't do.</p>
+                            <div class="stk-pack__links">
+                                <a class="btn btn--sm btn--solid" href="https://sticker.ly/s/ND4GW9" target="_blank" rel="noopener">add to WhatsApp ↗</a>
+                                <a class="btn btn--sm" href="stickers/packs.html#coding">peek at all 13</a>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="stk-pack">
+                        <div class="stk-pack__art">
+                            <img src="stickers/out/boss/chair.webp" alt="" width="256" height="256" loading="lazy" decoding="async">
+                            <img src="stickers/out/boss/handled.webp" alt="" width="256" height="256" loading="lazy" decoding="async">
+                            <img src="stickers/out/boss/approved.webp" alt="" width="256" height="256" loading="lazy" decoding="async">
+                            <img src="stickers/out/boss/payday.webp" alt="" width="256" height="256" loading="lazy" decoding="async">
+                        </div>
+                        <div class="stk-pack__body">
+                            <h3><img src="stickers/out/boss/tray.png" alt="" width="30" height="30">Chubby boss</h3>
+                            <div class="mono">6 animated stickers</div>
+                            <p>Approves things. Mostly coffee.</p>
+                            <div class="stk-pack__links">
+                                <a class="btn btn--sm btn--solid" href="https://sticker.ly/s/F4VTCW" target="_blank" rel="noopener">add to WhatsApp ↗</a>
+                                <a class="btn btn--sm" href="stickers/packs.html#boss">peek at all 6</a>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="stk-pack">
+                        <div class="stk-pack__art">
+                            <img src="stickers/out/english/what.webp" alt="" width="256" height="256" loading="lazy" decoding="async">
+                            <img src="stickers/out/english/nocap.webp" alt="" width="256" height="256" loading="lazy" decoding="async">
+                            <img src="stickers/out/english/dead.webp" alt="" width="256" height="256" loading="lazy" decoding="async">
+                            <img src="stickers/out/english/letsgo.webp" alt="" width="256" height="256" loading="lazy" decoding="async">
+                        </div>
+                        <div class="stk-pack__body">
+                            <h3><img src="stickers/out/english/tray.png" alt="" width="30" height="30">Chubby english</h3>
+                            <div class="mono">14 animated stickers</div>
+                            <p>Nice. Whatttt. Hold on. Bruh. The whole vocabulary.</p>
+                            <div class="stk-pack__links">
+                                <a class="btn btn--sm btn--solid" href="https://sticker.ly/s/M1W7HW" target="_blank" rel="noopener">add to WhatsApp ↗</a>
+                                <a class="btn btn--sm" href="stickers/packs.html#english">peek at all 14</a>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="stk-pack">
+                        <div class="stk-pack__art">
+                            <img src="stickers/out/hindi/chappal.webp" alt="" width="256" height="256" loading="lazy" decoding="async">
+                            <img src="stickers/out/hindi/jugaad.webp" alt="" width="256" height="256" loading="lazy" decoding="async">
+                            <img src="stickers/out/hindi/chai.webp" alt="" width="256" height="256" loading="lazy" decoding="async">
+                            <img src="stickers/out/hindi/balle.webp" alt="" width="256" height="256" loading="lazy" decoding="async">
+                        </div>
+                        <div class="stk-pack__body">
+                            <h3><img src="stickers/out/hindi/tray.png" alt="" width="30" height="30">Chubby hindi</h3>
+                            <div class="mono">15 animated stickers</div>
+                            <p>Arre waah, bas kar bhai, and one well-aimed chappal.</p>
+                            <div class="stk-pack__links">
+                                <a class="btn btn--sm btn--solid" href="https://sticker.ly/s/U3PFMW" target="_blank" rel="noopener">add to WhatsApp ↗</a>
+                                <a class="btn btn--sm" href="stickers/packs.html#hindi">peek at all 15</a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
         </main>
 
         <dialog class="note" id="note" aria-labelledby="noteTitle"><button class="note-x" aria-label="Close">×</button>
@@ -2215,14 +3090,14 @@
 
 
     <script>
-        const lines = ["hey there.", "Mumbai → Dublin → NYC.", "coffee? always.", "npx ghostsay \"hi\"", "try the mug dial ↓"];
+        const lines = ["hey there.", "Mumbai → Dublin → NYC.", "coffee? always.", "npx ghostsay \"hi\"", "flip my sketchbook ↓"];
         let i = 0; const b = document.getElementById('bubble');
         setInterval(() => { b.classList.add('out'); setTimeout(() => { i = (i + 1) % lines.length; b.textContent = lines[i]; b.classList.remove('out') }, 250) }, 2800);
 
-        /* ===== Work: projects. `wide` = big bento card ('desktop' = only at 3 columns), `light` = light preview screen ===== */
+        /* ===== Work: projects. one spread each (and one card in the grid), in this order. `light` = light preview screen, `emoji` = sticker, `note` = margin scribble ===== */
         const PROJECTS = [
             {
-                id: "moka", name: "Moka", line: "See every MCP message.", src: "npm · mokalabs.dev", wide: true,
+                id: "moka", name: "Moka", emoji: "🐶", note: "every message, live", line: "See every MCP message.", src: "npm · mokalabs.dev",
                 bar: "moka · cursor ⇄ filesystem-mcp",
                 body: [
                     "Chat with any LLM, plug in any MCP server, agent or skill, and inspect every call. Or put Moka in front of your AI editor — Copilot, Cursor, Claude, Gemini — and watch live what it sends to your MCP servers. One command, zero config, 100% local.",
@@ -2238,7 +3113,7 @@
                 ]
             },
             {
-                id: "boop", name: "boop", line: "Say it in English, get the command.", src: "Python · llama.cpp",
+                id: "boop", name: "boop", emoji: "🐾", note: "English in, command out", line: "Say it in English, get the command.", src: "Python · llama.cpp",
                 bar: "~ zsh",
                 body: [
                     "boop is a tiny LLM that lives in your shell. Type \"find pdfs over 10mb in downloads\" and it shows you the find command — Enter runs it, Tab edits it first, Esc goes back to your prompt.",
@@ -2251,7 +3126,7 @@
                 ]
             },
             {
-                id: "filemag", name: "filemag", line: "See which app touches which file on your Mac.", src: "Rust · Homebrew", wide: true,
+                id: "filemag", name: "filemag", emoji: "🔎", note: "who opened my .env?!", line: "See which app touches which file on your Mac.", src: "Rust · Homebrew",
                 bar: "filemag · live trace",
                 body: [
                     "A terminal monitor for file activity: what Claude Code, Cursor, your browser or a stray script reads, writes, renames and deletes, as it happens. It credits the app you'd recognise, not node or zsh, and flags the sensitive files: keys, tokens, keychains, .env.",
@@ -2264,7 +3139,7 @@
                 ]
             },
             {
-                id: "ghostsay", name: "ghostsay", line: "cowsay, with a very serious animated performance.", src: "npm · terminal",
+                id: "ghostsay", name: "ghostsay", emoji: "👻", note: "a very serious ghost", line: "cowsay, with a very serious animated performance.", src: "npm · terminal",
                 bar: "~ zsh",
                 body: [
                     "cowsay has been the same ASCII ghost for decades. ghostsay gives your terminal message a full animated performance: a 3D ghost floats up and says it in a speech bubble, a Matrix key decrypts it, a campfire burns it in, a mirror ball parties it, or a UFO beams it down.",
@@ -2277,7 +3152,7 @@
                 ]
             },
             {
-                id: "park-pilot", name: "Park Pilot", line: "Theme-park plans built on live wait times.", src: "Next.js 15 · Vercel", wide: "desktop", light: true,
+                id: "park-pilot", name: "Park Pilot", emoji: "🎢", note: "\"go now\" = shortest line", line: "Theme-park plans built on live wait times.", src: "Next.js 15 · Vercel", light: true,
                 bar: "park pilot · live waits",
                 body: [
                     "An AI touring planner connected to live wait times across ~130 theme parks worldwide.",
@@ -2291,7 +3166,7 @@
                 ]
             },
             {
-                id: "openmug", name: "OpenMug", line: "Ember Mug control, minus the spinner.", src: "Android · BLE", light: true,
+                id: "openmug", name: "OpenMug", emoji: "☕", note: "go on, turn the dial", line: "Ember Mug control, minus the spinner.", src: "Android · BLE", light: true,
                 bar: "openmug",
                 body: [
                     "A lightweight Android app that talks to an Ember Mug directly over Bluetooth Low Energy: no account, no cloud, no telemetry.",
@@ -2306,9 +3181,10 @@
 
         const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const linkHTML = (l, cls) => '<a class="' + cls + (l.primary ? (cls.indexOf('btn') === 0 ? ' btn--solid' : ' card__link--primary') : '') + '" href="' + l.url + '"' + (l.download ? ' download="' + l.download + '"' : ' target="_blank" rel="noopener"') + '>' + esc(l.text) + '</a>';
-        const grid = document.getElementById('workGrid');
-        grid.innerHTML = PROJECTS.map(p =>
-            '<article class="card' + (p.wide ? ' card--wide' : '') + (p.wide === 'desktop' ? ' card--wide-desktop' : '') + '" id="proj-' + p.id + '">' +
+        /* Grid view: the mosaic of cards. `WIDE`: big cards ('desktop' = only at three columns) */
+        const WIDE = { moka: true, filemag: true, 'park-pilot': 'desktop' };
+        document.getElementById('workGrid').innerHTML = PROJECTS.map(p =>
+            '<article class="card' + (WIDE[p.id] ? ' card--wide' : '') + (WIDE[p.id] === 'desktop' ? ' card--wide-desktop' : '') + '">' +
             '<div class="screen' + (p.light ? ' screen--light' : '') + '"' + (p.id === 'openmug' ? '' : ' aria-hidden="true"') + '>' +
             '<div class="screen__bar"><i></i><i></i><i></i><span>' + esc(p.bar) + '</span><em></em></div>' +
             '<div class="screen__body" data-demo="' + p.id + '"></div></div>' +
@@ -2317,6 +3193,312 @@
             '<div class="card__links">' + p.links.slice(0, 2).map(l => linkHTML(l, 'card__link')).join('') +
             '<button class="card__link card__more" data-more="' + p.id + '" aria-haspopup="dialog">More</button></div></div></article>'
         ).join('');
+        document.getElementById('workGrid').addEventListener('click', e => { const m = e.target.closest('[data-more]'); if (m) openProject(m.dataset.more); });
+
+        const pagesEl = document.getElementById('bookPages');
+        const scrib = '<svg class="scrib" viewBox="0 0 220 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 11 C 50 3, 92 15, 140 8 S 198 5, 216 10"/></svg>';
+        const turnL = '<span class="corner corner--l" data-turn="-1" aria-hidden="true"></span>', turnR = '<span class="corner corner--r" data-turn="1" aria-hidden="true"></span>';
+        const pgNum = n => '<span class="pg-num hand" aria-hidden="true">— ' + n + ' —</span>';
+        const SPREADS = [{
+            label: 'Contents',
+            l: '<div class="page page--l pg-open"><p class="hand pg-small">this sketchbook belongs to</p><p class="pg-owner">Harsh' + scrib + '</p>' +
+                '<p class="hand pg-sub">things I build after hours: dev tools, AI agents &amp; small useful apps</p>' +
+                '<svg class="doodle cup" viewBox="0 0 112 104" aria-hidden="true"><path d="M18 44 h62 l-7 50 h-48 z"/><path d="M80 54 c18 -2 18 26 -4 24"/><path d="M36 36 c-8 -8 6 -12 0 -22"/><path d="M52 34 c-8 -8 6 -12 0 -24"/><path d="M68 36 c-8 -8 6 -12 0 -20"/><path d="M10 98 h90"/></svg>' +
+                '<p class="hand pg-hint">grab a corner and turn the page, or use ← → keys <span>→</span></p></div>',
+            r: '<div class="page page--r"><div class="hand pg-ch">what\'s inside</div><h3 class="pg-title" tabindex="-1">Contents' + scrib + '</h3><ol class="toc">' +
+                PROJECTS.map((p, i) => '<li><button class="toc__item" data-go="' + (i + 1) + '"><span class="toc__ch">' + (i + 1) + '</span><span>' + p.emoji + ' ' + esc(p.name) + '</span><span class="toc__dots"></span><span class="toc__pg">' + (2 * i + 2) + '</span></button></li>').join('') +
+                '</ol>' + pgNum(1) + turnR + '</div>'
+        }].concat(PROJECTS.map((p, i) => ({
+            label: p.name,
+            l: '<div class="page page--l page--fig"><div class="pg-head hand"><span>fig. ' + (i + 1) + '</span><span class="sticker" aria-hidden="true">' + p.emoji + '</span></div>' +
+                '<div class="sk-frame"><span class="tape tape--l"></span><span class="tape tape--r"></span>' +
+                '<div class="screen' + (p.light ? ' screen--light' : '') + '"' + (p.id === 'openmug' ? '' : ' aria-hidden="true"') + '>' +
+                '<div class="screen__bar"><i></i><i></i><i></i><span>' + esc(p.bar) + '</span><em></em></div>' +
+                '<div class="screen__body" data-demo="' + p.id + '"></div></div></div>' +
+                '<p class="pg-note hand"><svg class="doodle" viewBox="0 0 58 42" aria-hidden="true"><path d="M54 38 C 40 36, 20 28, 10 8"/><path d="M4 18 L9 6 L21 11"/></svg><span>' + esc(p.note) + '</span></p>' +
+                pgNum(2 * i + 2) + turnL + '</div>',
+            r: '<div class="page page--r"><div class="hand pg-ch">chapter ' + (i + 1) + '</div><span class="pg-tag">' + esc(p.src) + '</span>' +
+                '<h3 class="pg-title" tabindex="-1">' + esc(p.name) + scrib + '</h3><p class="pg-line">' + esc(p.line) + '</p><p class="pg-desc">' + esc(p.body[0]) + '</p>' + (p.body[1] ? '<p class="pg-desc pg-desc--extra">' + esc(p.body[1]) + '</p>' : '') +
+                '<div class="pg-links">' + p.links.slice(0, 2).map(l => linkHTML(l, 'card__link')).join('') +
+                '<button class="card__link card__more" data-more="' + p.id + '" aria-haspopup="dialog">More</button></div>' + pgNum(2 * i + 3) + turnR + '</div>'
+        }))).concat([{
+            label: 'The end',
+            l: '<div class="page page--l pg-end"><div class="hand pg-ch">epilogue</div><p class="pg-owner">to be continued…' + scrib + '</p>' +
+                '<p>There\'s usually something half-built on my desk. The newest bits land on GitHub first.</p>' +
+                '<div class="pg-links" style="margin-top:14px"><a class="card__link card__link--primary" href="https://github.com/thebunnyweb" target="_blank" rel="noopener">GitHub ↗</a><button class="card__link card__more" data-go="0">↺ back to contents</button></div>' +
+                pgNum(2 * PROJECTS.length + 2) + turnL + '</div>',
+            r: '<div class="page page--r pg-back"><svg class="doodle" viewBox="0 0 150 120" aria-hidden="true"><path d="M75 14 l9 22 24 2 -18 15 6 24 -21 -13 -21 13 6 -24 -18 -15 24 -2 z"/><path d="M22 30 l4 9 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1 z"/><path d="M124 78 l3 7 7 1 -5 4 2 7 -7 -4 -6 4 2 -7 -5 -4 7 -1 z"/><path d="M30 104 c30 -12 60 -12 90 0"/></svg><p class="hand">the end ✦</p></div>'
+        }]);
+        pagesEl.innerHTML = SPREADS.map((sp, i) => '<div class="spread' + (i ? '' : ' is-on') + '" data-label="' + esc(sp.label) + '">' + sp.l + sp.r + '</div>').join('');
+        const spreads = [...pagesEl.children], bkAt = document.getElementById('bkAt'), bkPrev = document.getElementById('bkPrev'), bkNext = document.getElementById('bkNext'), bkLive = document.getElementById('bkLive');
+        const narrow = matchMedia('(max-width:760px)');
+        let cur = 0, busy = false, queued = null;
+        /* a page shows its second paragraph only when it fits */
+        function fit(sp) {
+            sp.querySelectorAll('.pg-desc--extra').forEach(x => {
+                x.hidden = false;
+                const pg = x.closest('.page');
+                if (pg.scrollHeight > pg.clientHeight + 1) x.hidden = true;
+            });
+        }
+        function syncNav() {
+            bkAt.textContent = (cur + 1) + ' / ' + spreads.length + ' · ' + SPREADS[cur].label;
+            bkPrev.disabled = cur === 0;
+            bkNext.disabled = cur === spreads.length - 1;
+        }
+        /* ===== Page curl =====
+           Geometry runs in "leaf" coordinates: x from the spine (0) to the page's outer edge (W), y down.
+           The fold is the perpendicular bisector of the grabbed corner C and the pointer M; the part of the
+           page past the fold is mirrored across it and shows the back of the page. */
+        let T = null, raf = 0;
+        const bookEl = document.getElementById('book');
+        function clipPoly(pts, f) {
+            const out = [];
+            for (let i = 0; i < pts.length; i++) {
+                const A = pts[i], B = pts[(i + 1) % pts.length], fa = f(A), fb = f(B);
+                if (fa >= 0) out.push(A);
+                if ((fa >= 0) !== (fb >= 0)) { const k = fa / (fa - fb); out.push({ x: A.x + (B.x - A.x) * k, y: A.y + (B.y - A.y) * k }); }
+            }
+            return out;
+        }
+        const lim = (P, Q, r) => { const d = Math.hypot(P.x - Q.x, P.y - Q.y); return d > r ? { x: Q.x + (P.x - Q.x) * r / d, y: Q.y + (P.y - Q.y) * r / d } : P; };
+        function constrain(t, P) {
+            if (t.mob) return lim(P, { x: 0, y: t.C.y }, t.W);
+            const top = t.C.y === 0, A = { x: 0, y: top ? 0 : t.H }, B = { x: 0, y: top ? t.H : 0 };
+            return lim(lim(P, A, t.W), B, Math.hypot(t.W, t.H));
+        }
+        function render(t) {
+            const { W, H, C, M, ox } = t, dx = C.x - M.x, dy = C.y - M.y, len = Math.hypot(dx, dy);
+            if (len < .5) { t.leaf.style.clipPath = ''; t.ov.style.visibility = 'hidden'; return; }
+            t.ov.style.visibility = '';
+            const n = { x: dx / len, y: dy / len }, F = { x: (C.x + M.x) / 2, y: (C.y + M.y) / 2 };
+            const sideOf = P => (P.x - F.x) * n.x + (P.y - F.y) * n.y;
+            const refl = P => { const d = 2 * sideOf(P); return { x: P.x - d * n.x, y: P.y - d * n.y }; };
+            const scr = P => ({ x: (t.side === 'r' ? P.x : W - P.x), y: P.y });
+            const poly = (pts, o) => pts.length > 2 ? 'polygon(' + pts.map(P => { const q = scr(P); return (q.x + o).toFixed(1) + 'px ' + q.y.toFixed(1) + 'px'; }).join(',') + ')' : 'polygon(0 0,0 0,0 0)';
+            const rect = [{ x: 0, y: 0 }, { x: W, y: 0 }, { x: W, y: H }, { x: 0, y: H }];
+            const flat = clipPoly(rect, P => -sideOf(P)), folded = clipPoly(rect, sideOf);
+            t.leaf.style.clipPath = poly(flat, 0);
+            t.under.style.clipPath = poly(folded, ox);
+            t.shadeWrap.style.clipPath = poly(folded.map(refl), ox);
+            /* the back of the page: back-page (u,v) -> leaf -> mirrored across the fold -> screen */
+            const leafOf = (u, v) => t.side === 'r' ? { x: W - u, y: v } : { x: u, y: v };
+            const map = (u, v) => { const q = scr(refl(leafOf(u, v))); return { x: q.x + ox, y: q.y }; };
+            const o = map(0, 0), ex = map(1, 0), ey = map(0, 1);
+            t.flap.style.transform = 'matrix(' + [ex.x - o.x, ex.y - o.y, ey.x - o.x, ey.y - o.y, o.x, o.y].map(v => v.toFixed(4)).join(',') + ')';
+            t.flap.style.clipPath = 'polygon(' + folded.map(P => (t.side === 'r' ? W - P.x : P.x).toFixed(1) + 'px ' + P.y.toFixed(1) + 'px').join(',') + ')';
+            /* light and shadow, laid out along the fold */
+            const Fs = scr(F), D = t.D, ang = Math.atan2(n.y, t.side === 'r' ? n.x : -n.x) * 180 / Math.PI;
+            const place = 'translate(' + (Fs.x + ox - D).toFixed(1) + 'px,' + (Fs.y - D).toFixed(1) + 'px) rotate(' + ang.toFixed(2) + 'deg)';
+            t.shade.style.transform = t.underIn.style.transform = place;
+            const w = Math.max(12, Math.min(len * .55, 160)), dark = Math.min(.42, .14 + len / W * .3);
+            t.shade.style.background = 'linear-gradient(90deg, transparent ' + (D - w * 1.6) + 'px, rgba(58,26,24,.10) ' + (D - w * .7) + 'px, rgba(255,250,240,.55) ' + (D - w * .18) + 'px, rgba(58,26,24,.38) ' + D + 'px, transparent ' + D + 'px)';
+            t.underIn.style.background = 'linear-gradient(90deg, transparent ' + D + 'px, rgba(40,18,14,' + dark.toFixed(3) + ') ' + D + 'px, rgba(40,18,14,' + (dark * .35).toFixed(3) + ') ' + (D + w * .35) + 'px, transparent ' + (D + w) + 'px)';
+        }
+        /* on a phone the page is tall, so it peels from the right edge where you hold it, not from a corner */
+        function begin(n, side, top, edgeY) {
+            const mob = narrow.matches, fwd = n > cur, a = spreads[cur], b = spreads[n];
+            if (mob) side = 'r';
+            const leafSp = mob && !fwd ? b : a, underSp = leafSp === a ? b : a;
+            b.classList.add('is-on'); fit(b);
+            leafSp.classList.add('is-top'); underSp.classList.add('is-under');
+            const r = pagesEl.getBoundingClientRect(), W = mob ? r.width : r.width / 2, H = mob ? leafSp.offsetHeight : r.height;
+            const leaf = mob ? leafSp : a.querySelector(side === 'r' ? '.page--r' : '.page--l');
+            const back = mob ? Object.assign(document.createElement('div'), { className: 'page' }) : b.querySelector(side === 'r' ? '.page--l' : '.page--r').cloneNode(true);
+            back.querySelectorAll('[data-demo]').forEach(d => d.removeAttribute('data-demo'));
+            const ov = document.createElement('div');
+            ov.className = 'curl';
+            ov.setAttribute('aria-hidden', 'true');
+            ov.innerHTML = '<div class="curl__under"><i></i></div><div class="curl__flapwrap"><div class="curl__flap"></div><div class="curl__shade"><i></i></div></div>';
+            const D = Math.ceil(W + H);
+            ov.querySelectorAll('i').forEach(i => { i.style.width = i.style.height = 2 * D + 'px'; });
+            const flap = ov.querySelector('.curl__flap');
+            flap.style.width = W + 'px'; flap.style.height = H + 'px';
+            flap.append(back);
+            pagesEl.append(ov);
+            const C = { x: W, y: mob ? Math.max(0, Math.min(H, edgeY !== undefined ? edgeY : innerHeight / 2 - r.top)) : top ? 0 : H };
+            T = { n, fwd, mob, a, b, leaf, side, W, H, C, D, ov, flap, ox: mob ? 0 : (side === 'r' ? W : 0),
+                under: ov.querySelector('.curl__under'), underIn: ov.querySelector('.curl__under i'),
+                shadeWrap: ov.querySelector('.curl__shade'), shade: ov.querySelector('.curl__shade i'),
+                M: mob && !fwd ? { x: -W, y: C.y } : { x: C.x, y: C.y }, target: null, drag: false, auto: false, leaving: false, vx: 0 };
+            render(T);
+            return T;
+        }
+        function finish(commit) {
+            const t = T;
+            if (!t) return;
+            T = null; cancelAnimationFrame(raf);
+            const hadFocus = t.a.contains(document.activeElement);
+            t.ov.remove(); t.leaf.style.clipPath = '';
+            [t.a, t.b].forEach(sp => sp.classList.remove('is-top', 'is-under'));
+            if (commit) {
+                t.a.classList.remove('is-on');
+                cur = t.n; syncNav();
+                bkLive.textContent = 'Page ' + (cur + 1) + ' of ' + spreads.length + ': ' + SPREADS[cur].label;
+                if (hadFocus) t.b.querySelector('.pg-title')?.focus({ preventScroll: true });
+                const top = bookEl.getBoundingClientRect().top;
+                if (narrow.matches && top < 0) scrollBy({ top: top - 16, behavior: RM ? 'auto' : 'smooth' });
+            } else t.b.classList.remove('is-on');
+            busy = false;
+            if (queued !== null) { const q = queued; queued = null; go(q); }
+        }
+        const endOf = t => t.mob && !t.fwd ? { x: t.C.x, y: t.C.y } : { x: -t.W, y: t.C.y };
+        function tween(t, to, ms, lift, done) {
+            cancelAnimationFrame(raf);
+            t.auto = true;
+            const from = { x: t.M.x, y: t.M.y }, t0 = performance.now();
+            const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+            (function frame(now) {
+                if (T !== t) return;
+                const k = Math.min(1, (now - t0) / ms), e = ease(k);
+                t.M = constrain(t, { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e + lift * Math.sin(Math.PI * e) });
+                render(t);
+                if (k < 1) raf = requestAnimationFrame(frame); else done();
+            })(t0);
+        }
+        function spring() {
+            cancelAnimationFrame(raf);
+            const t = T;
+            (function frame() {
+                if (T !== t || t.auto) return;
+                const g = t.target;
+                t.M = constrain(t, { x: t.M.x + (g.x - t.M.x) * .3, y: t.M.y + (g.y - t.M.y) * .3 });
+                render(t);
+                if (Math.hypot(g.x - t.M.x, g.y - t.M.y) < .4) { if (t.leaving) finish(false); return; }
+                raf = requestAnimationFrame(frame);
+            })();
+        }
+        const step = d => go((queued !== null ? queued : busy && T ? T.n : cur) + d);
+        function go(n) {
+            n = Math.max(0, Math.min(spreads.length - 1, n));
+            if (busy) { queued = n; return; }
+            if (T && T.drag) return;
+            if (n === cur) { if (T) finish(false); return; }
+            if (RM) {
+                if (T) finish(false);
+                spreads[n].classList.add('is-on'); fit(spreads[n]); spreads[cur].classList.remove('is-on');
+                const hadFocus = spreads[cur].contains(document.activeElement);
+                cur = n; syncNav();
+                bkLive.textContent = 'Page ' + (n + 1) + ' of ' + spreads.length + ': ' + SPREADS[n].label;
+                if (hadFocus) spreads[n].querySelector('.pg-title')?.focus({ preventScroll: true });
+                return;
+            }
+            const fwd = n > cur;
+            if (T && (T.n !== n || T.side !== (narrow.matches || fwd ? 'r' : 'l'))) finish(false);
+            const t = T || begin(n, fwd ? 'r' : 'l', false);
+            busy = true;
+            const lift = (t.C.y ? -1 : 1) * Math.min(t.H * .16, 80);
+            tween(t, endOf(t), 1000, lift, () => finish(true));
+        }
+        function release(t) {
+            t.drag = false;
+            busy = true;
+            const commit = t.M.x < t.W * .45 || t.vx < -.4, to = commit ? endOf(t) : { x: t.C.x, y: t.C.y };
+            const ms = 260 + 520 * Math.hypot(to.x - t.M.x, to.y - t.M.y) / (2 * t.W);
+            tween(t, to, ms, 0, () => finish(commit));
+        }
+        /* where the pointer is, in the leaf coordinates of the page it is over */
+        function hit(e) {
+            const r = pagesEl.getBoundingClientRect(), mob = narrow.matches, x = e.clientX - r.left, y = e.clientY - r.top;
+            const side = mob || x > r.width / 2 ? 'r' : 'l', W = mob ? r.width : r.width / 2;
+            const n = cur + (side === 'r' ? 1 : -1), H = mob ? spreads[cur].offsetHeight : r.height;
+            if (n < 0 || n >= spreads.length) return null;
+            const lx = side === 'r' ? x - (mob ? 0 : W) : W - x;
+            return { n, side, W, H, lx, ly: y, top: y < H / 2 };
+        }
+        const nearCorner = h => h && Math.hypot(h.lx - h.W, h.ly - (h.top ? 0 : h.H)) < 90;
+        function prepare(h) {
+            if (T && (T.n !== h.n || T.side !== h.side || (T.C.y === 0) !== h.top)) finish(false);
+            if (!T) begin(h.n, h.side, h.top, h.ly);
+            T.leaving = false;
+            return T;
+        }
+        let ptr = null;
+        pagesEl.addEventListener('pointerdown', e => {
+            if (e.button !== 0 || busy || e.target.closest('[role=slider],a,button')) return;
+            ptr = { id: e.pointerId, x: e.clientX, y: e.clientY, h: hit(e), started: false };
+            if (!RM && !narrow.matches && ptr.h && ptr.h.lx > ptr.h.W * .4) { e.preventDefault(); grab(e); }
+        });
+        function grab(e) {
+            const t = prepare(ptr.h);
+            t.drag = true; t.auto = false;
+            t.grabM = { x: t.M.x, y: t.M.y }; t.p0 = { x: ptr.h.lx, y: ptr.h.ly }; t.vx = 0; t.lastX = ptr.h.lx; t.lastT = e.timeStamp;
+            ptr.started = true;
+            try { pagesEl.setPointerCapture(e.pointerId); } catch (_) { }
+            pagesEl.classList.add('is-grabbing');
+        }
+        pagesEl.addEventListener('pointermove', e => {
+            if (ptr && ptr.id === e.pointerId) {
+                if (!ptr.started && !RM && narrow.matches && ptr.h && e.clientX - ptr.x < -10 && Math.abs(e.clientX - ptr.x) > Math.abs(e.clientY - ptr.y)) grab(e);
+                if (T && T.drag) {
+                    const r = pagesEl.getBoundingClientRect(), x = e.clientX - r.left - T.ox, y = e.clientY - r.top;
+                    const lx = T.side === 'r' ? x : T.W - x, dt = Math.max(1, e.timeStamp - T.lastT);
+                    T.vx = T.vx * .6 + (lx - T.lastX) / dt * .4; T.lastX = lx; T.lastT = e.timeStamp;
+                    T.target = { x: T.grabM.x + lx - T.p0.x, y: T.grabM.y + y - T.p0.y };
+                    spring();
+                    return;
+                }
+            }
+            if (e.pointerType !== 'mouse' || RM || busy || narrow.matches) return;
+            const h = hit(e);
+            pagesEl.classList.toggle('can-grab', !!h && h.lx > h.W * .4 && !e.target.closest('a,button,[role=slider]'));
+            if (nearCorner(h)) {
+                const t = prepare(h), d = { x: h.lx - t.C.x, y: h.ly - t.C.y }, L = Math.hypot(d.x, d.y), m = 70;
+                t.target = L > m ? { x: t.C.x + d.x * m / L, y: t.C.y + d.y * m / L } : { x: h.lx, y: h.ly };
+                spring();
+            } else if (T && !T.drag && !T.auto) { T.leaving = true; T.target = { x: T.C.x, y: T.C.y }; spring(); }
+        });
+        function up(e, cancelled) {
+            if (!ptr || ptr.id !== e.pointerId) return;
+            const p = ptr;
+            ptr = null;
+            pagesEl.classList.remove('is-grabbing');
+            const dx = e.clientX - p.x, dy = e.clientY - p.y, moved = Math.hypot(dx, dy) > 6;
+            if (T && T.drag) {
+                if (!moved && !cancelled && nearCorner(p.h)) { T.drag = false; go(T.n); return; }
+                if (cancelled) T.vx = 0;
+                release(T);
+                return;
+            }
+            if (!cancelled && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+        }
+        pagesEl.addEventListener('pointerup', e => up(e, false));
+        pagesEl.addEventListener('pointercancel', e => up(e, true));
+        pagesEl.addEventListener('pointerleave', e => {
+            pagesEl.classList.remove('can-grab');
+            if (e.pointerType === 'mouse' && T && !T.drag && !T.auto) { T.leaving = true; T.target = { x: T.C.x, y: T.C.y }; spring(); }
+        });
+        bkPrev.addEventListener('click', () => step(-1));
+        bkNext.addEventListener('click', () => step(1));
+        pagesEl.addEventListener('click', e => {
+            const t = e.target.closest('[data-go],[data-more]');
+            if (!t) return;
+            if (t.dataset.more) openProject(t.dataset.more);
+            else go(+t.dataset.go);
+        });
+        let bookSeen = false;
+        new IntersectionObserver(es => { bookSeen = es[0].isIntersecting; }, { threshold: .3 }).observe(pagesEl);
+        document.addEventListener('keydown', e => {
+            if (!bookSeen || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]')) return;
+            if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+            if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+        });
+        /* Sketchbook or grid, remembered for next time */
+        const workEl = document.getElementById('work');
+        function setView(v) {
+            if (T) finish(false);
+            workEl.dataset.view = v;
+            document.querySelectorAll('.view-switch [data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+            try { localStorage.setItem('work-view', v); } catch (_) { }
+            if (v === 'book') fit(spreads[cur]);
+        }
+        document.querySelector('.view-switch').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
+        try { if (localStorage.getItem('work-view') === 'grid') setView('grid'); } catch (_) { }
+        syncNav();
+        fit(spreads[0]);
+        document.fonts.ready.then(() => fit(spreads[cur]));
+        addEventListener('resize', () => fit(spreads[cur]));
 
         /* ===== Project details dialog ===== */
         const dlg = document.getElementById('note');
@@ -2329,7 +3511,6 @@
                 '<div class="note-links">' + p.links.map(l => linkHTML(l, 'btn btn--sm')).join('') + '</div>';
             dlg.showModal();
         }
-        grid.addEventListener('click', e => { const m = e.target.closest('[data-more]'); if (m) openProject(m.dataset.more); });
         dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('.note-x')) dlg.close(); });
 
         /* ===== Live previews: each loop only advances while its card is on screen ===== */

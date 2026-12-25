@@ -1,0 +1,8 @@
+node_modules/
+# only the published packs' webps + tray icons are committed; regenerate the rest with export.mjs
+out/*
+!out/coding/
+!out/boss/
+!out/english/
+!out/hindi/
+out/**/*.gif
